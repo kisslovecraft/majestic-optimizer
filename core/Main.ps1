@@ -21,6 +21,9 @@ try { $Host.UI.RawUI.WindowTitle = 'Majestic Optimizer' } catch { }
 . (Join-Path $PSScriptRoot 'Restore.ps1')
 . (Join-Path $PSScriptRoot 'Pack.ps1')
 . (Join-Path $PSScriptRoot 'Nvidia.ps1')
+. (Join-Path $PSScriptRoot 'History.ps1')
+. (Join-Path $PSScriptRoot 'Analyze.ps1')
+. (Join-Path $PSScriptRoot 'RestoreTools.ps1')
 
 Initialize-Environment
 
@@ -100,6 +103,7 @@ function Show-MainMenu {
     Write-Host ''
     Write-Host '  Сессия: запустил перед игрой -> после игры пункт 9. Без reboot.' -ForegroundColor DarkGray
     Write-Host '  Все изменения обратимы. Игра и античит не модифицируются.' -ForegroundColor DarkGray
+    Write-Host '  Автопилот: Guardian.bat | Debbloat: WindowsDebloat.bat | Удаление: Uninstall.bat' -ForegroundColor DarkGray
     Write-Host ''
 }
 
@@ -399,14 +403,16 @@ function Show-CleanupMenu {
         Write-Host ''
         Write-Host '  1. Безопасная очистка (CEF, логи, crashdumps, temp)'
         Write-Host '  2. Старые кэши серверов Majestic (>30 дней)'
-        Write-Host '  3. Очистить корзину'
+        Write-Host '  3. Менеджер кэша 2.0 (размер/дата/выборочно)'
+        Write-Host '  4. Очистить корзину'
         Write-Host '  0. Назад'
         Write-Host ''
         $choice = Read-Host 'Выбор'
         switch ($choice) {
             '1' { Clear-SafeCaches -GameInfo $script:GameInfo; Pause-Menu }
             '2' { Clear-OldServerCaches -GameInfo $script:GameInfo; Pause-Menu }
-            '3' {
+            '3' { Show-CacheManager -GameInfo $script:GameInfo }
+            '4' {
                 if (Confirm-Action 'Очистить корзину?') {
                     try {
                         Clear-RecycleBin -Force -ErrorAction Stop
@@ -430,14 +436,26 @@ function Show-DiagnosticsMenu {
         Write-Host ''
         Write-Host '  1. Полная диагностика (железо, FPS, настройки, ошибки)'
         Write-Host '  2. Замер 60 секунд в игре (CPU/GPU/FPS)'
-        Write-Host '  3. Открыть последний отчёт'
+        Write-Host '  3. Анализ логов Majestic (ошибки/варнинги)'
+        Write-Host '  4. Game-Ready Check (готов ли ПК к игре)'
+        Write-Host '  5. Smart Auto-Tune (30 сек, вердикт CPU/GPU/VRAM)'
+        Write-Host '  6. Собрать диагностический ZIP'
+        Write-Host '  7. Открыть последний отчёт'
         Write-Host '  0. Назад'
         Write-Host ''
         $choice = Read-Host 'Выбор'
         switch ($choice) {
             '1' { Show-Diagnostics }
             '2' { Measure-Performance }
-            '3' {
+            '3' { Show-LogAnalysis }
+            '4' { Show-Preflight }
+            '5' { Show-AutoTune }
+            '6' {
+                $zip = New-DiagnosticZip
+                if ($zip) { Write-Ok ('ZIP: ' + $zip) }
+                Pause-Menu
+            }
+            '7' {
                 $latest = Get-ChildItem -LiteralPath $script:LogDir -Filter 'diagnostic-*.txt' -ErrorAction SilentlyContinue |
                     Sort-Object LastWriteTime -Descending | Select-Object -First 1
                 if ($latest) {
@@ -472,6 +490,8 @@ function Show-AdvancedMenu {
         Write-Host ' 11. Defender real-time: выключить (риск безопасности)' -ForegroundColor Red
         Write-Host ' 12. Defender real-time: включить'
         Write-Host ' 13. NVIDIA профиль (NPI): Low Latency Ultra / Power max'
+        Write-Host ' 14. Точечный откат / отчёт изменений'
+        Write-Host ' 15. Проверить обновления (GitHub)'
         Write-Host '  0. Назад'
         Write-Host ''
         $choice = Read-Host 'Выбор'
@@ -495,6 +515,8 @@ function Show-AdvancedMenu {
             '11' { Invoke-DefenderRealtimeOff; Pause-Menu }
             '12' { Invoke-DefenderRealtimeOn; Pause-Menu }
             '13' { Show-NvidiaMenu }
+            '14' { Show-SelectiveRestore }
+            '15' { Invoke-UpdateCheck }
             '0' { return }
             default { }
         }

@@ -88,9 +88,9 @@ function Get-HardwareInfo {
 
     $resW = 0; $resH = 0; $refresh = 0
     if ($gpu) {
-        $resW = [int]$gpu.CurrentHorizontalResolution
-        $resH = [int]$gpu.CurrentVerticalResolution
-        $refresh = [int]$gpu.CurrentRefreshRate
+        [void][int]::TryParse([string]$gpu.CurrentHorizontalResolution, [ref]$resW)
+        [void][int]::TryParse([string]$gpu.CurrentVerticalResolution, [ref]$resH)
+        [void][int]::TryParse([string]$gpu.CurrentRefreshRate, [ref]$refresh)
     }
 
     $os = $null

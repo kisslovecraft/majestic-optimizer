@@ -1,6 +1,26 @@
-# Changelog
+﻿# Changelog
 
-## 1.1.0 — 2026-12-13
+## 1.2.0 - 2026-12-13
+
+- **Guardian 2.0**:
+  - soft (no aggressive services/visual effects/FSO) and aggressive session modes;
+  - pause/resume of the auto-pilot;
+  - session history with duration, server, FPS min/max/avg and per-server summary;
+  - open the latest Guardian log from the menu;
+  - session history is recorded after auto-restore.
+- **Smart Auto-Tune**: 30-second CPU/GPU/VRAM/temperature sample with a CPU-bound / GPU-bound / VRAM / 80-FPS-cap verdict.
+- **Majestic log analyzer**: errors, warnings, object-model failures, promise rejections and top repeated messages.
+- **Game-Ready Check**: power plan, Game Mode, HAGS, HVCI, GTA fullscreen, NPI, disk space and GPU temperature in one screen.
+- **Cache Manager 2.0**: cache folders with size/date and selective deletion; never deletes the newest cache automatically.
+- **Selective restore**: GTA settings, NVIDIA profile, services, power, Defender exclusions and main telemetry tasks separately.
+- **Change report**: registry/service/backup “before → after” report in `data\logs`.
+- **Diagnostic ZIP** for support (logs + hardware summary, no personal backups).
+- **`Uninstall.bat`**: removes Guardian, restores main/debloat changes and optionally deletes `data`.
+- **Update check** against the latest GitHub release.
+- **`README_EN.md`** quick guide for sharing.
+- Fixed FPS report parsing in the diagnostic ZIP and stale Guardian session cleanup when there is nothing to restore.
+
+## 1.1.0 - 2026-12-13
 
 - **Game Session** is now the default mode (press Enter): temporary, no reboot, no VBS/Hyper-V/HAGS changes.
 - Added **Permanent Maximum Efficiency** as menu item 13: adds HAGS and disables VBS/Hyper-V/Memory Integrity/Credential Guard (requires reboot; breaks WSL/Docker until Restore).

@@ -1,4 +1,4 @@
-﻿MAJESTIC OPTIMIZER 1.1
+﻿MAJESTIC OPTIMIZER 1.2
 ======================
 
 Оптимизация GTA 5 / Majestic RP для Windows 10/11.
@@ -35,6 +35,15 @@ Guardian.bat ставит скрытую задачу Windows:
 Меню: 1 установить, 2 удалить+вернуть, 3 вернуть сейчас, 4 статус.
 GuardianRestore.bat - аварийный откат.
 Guardian использует data\guardian, не конфликтует с main и debloat.
+
+НОВОЕ В 1.2
+-----------
+- Guardian 2.0: мягкий/агрессивный режим, пауза, история сессий (FPS/время/сервер/сводка), лог.
+- Smart Auto-Tune: 30 сек, вердикт CPU/GPU/VRAM/температура/лимит 80 FPS.
+- Анализ логов Majestic (топ ошибок/предупреждений), Game-Ready Check, диагностический ZIP.
+- Менеджер кэша 2.0: размер/дата/выборочное удаление.
+- Точечный откат и отчёт изменений (8 -> 14).
+- Uninstall.bat, проверка обновлений, README_EN.md.
 
 СЕССИЯ vs МАКСИМУМ vs БЕЗОПАСНЫЙ
 --------------------------------
@@ -119,5 +128,6 @@ VBS/Hyper-V, NVIDIA-профиль (если NPI) и settings.xml.
 ФАЙЛЫ
 -----
 Start.bat, Restore.bat, WindowsDebloat.bat, WindowsDebloatRestore.bat,
-Guardian.bat, GuardianRestore.bat, core\*.ps1, nvidia\*.nip,
-nvidia\README.txt, docs\FPS_GUIDE.txt, data\ (создаётся: backups/logs).
+Guardian.bat, GuardianRestore.bat, Uninstall.bat, README.md, README_EN.md,
+README.txt, core\*.ps1, nvidia\*.nip, nvidia\README.txt,
+docs\FPS_GUIDE.txt, data\ (создаётся: backups/logs).

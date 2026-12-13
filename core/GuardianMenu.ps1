@@ -4,6 +4,8 @@
 $ErrorActionPreference = 'Continue'
 
 . (Join-Path $PSScriptRoot 'Common.ps1')
+. (Join-Path $PSScriptRoot 'GuardianConfig.ps1')
+. (Join-Path $PSScriptRoot 'History.ps1')
 Initialize-Environment -Quiet
 
 if (-not (Test-Admin)) {
@@ -13,7 +15,7 @@ if (-not (Test-Admin)) {
 }
 
 $taskName = 'MajesticOptimizerGuardian'
-$guardianData = Join-Path $script:RootDir 'data\guardian'
+$guardianData = Get-GuardianDataDir
 $guardianScript = Join-Path $script:RootDir 'core\Guardian.ps1'
 
 function Get-GuardianTask {
@@ -111,7 +113,34 @@ function Show-GuardianStatus {
     } else {
         Write-Host 'Сессия: не активна' -ForegroundColor Green
     }
+
+    $cfg = Get-GuardianConfig
+    Write-Host ('Режим: ' + $(if ($cfg.Mode -eq 'soft') { 'мягкий' } else { 'агрессивный' }) + ', пауза: ' + $(if ($cfg.Paused) { 'да' } else { 'нет' })) -ForegroundColor Gray
     Write-Host ''
+}
+
+function Set-GuardianMode {
+    $cfg = Get-GuardianConfig
+    $cfg.Mode = if ($cfg.Mode -eq 'soft') { 'aggressive' } else { 'soft' }
+    Save-GuardianConfig -Config $cfg
+    Write-Ok ('Режим переключён: ' + $(if ($cfg.Mode -eq 'soft') { 'мягкий (без служб/эффектов)' } else { 'агрессивный' }))
+}
+
+function Set-GuardianPause {
+    $cfg = Get-GuardianConfig
+    $cfg.Paused = -not $cfg.Paused
+    Save-GuardianConfig -Config $cfg
+    if ($cfg.Paused) { Write-Warn 'Автопилот на паузе: новые сессии применяться не будут.' }
+    else { Write-Ok 'Автопилот снова активен.' }
+}
+
+function Open-GuardianLog {
+    $dir = Join-Path (Get-GuardianDataDir) 'logs'
+    if (-not (Test-Path -LiteralPath $dir)) { Write-Info 'Логов Guardian пока нет.'; Pause-Menu; return }
+    $log = Get-ChildItem -LiteralPath $dir -Filter 'optimizer-*.log' -File -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if (-not $log) { Write-Info 'Логов Guardian пока нет.'; Pause-Menu; return }
+    Start-Process -FilePath 'notepad.exe' -ArgumentList ('"' + $log.FullName + '"')
 }
 
 while ($true) {
@@ -126,6 +155,10 @@ while ($true) {
     Write-Host '  2. Выключить автопилот и вернуть всё'
     Write-Host '  3. Вернуть всё сейчас (если сессия зависла)'
     Write-Host '  4. Обновить статус'
+    Write-Host '  5. История сессий (FPS/время/сервер)'
+    Write-Host '  6. Переключить режим: мягкий / агрессивный'
+    Write-Host '  7. Пауза / продолжить'
+    Write-Host '  8. Открыть лог Guardian'
     Write-Host '  0. Выход'
     Write-Host ''
     $choice = Read-Host 'Выбор'
@@ -134,6 +167,10 @@ while ($true) {
         '2' { Uninstall-Guardian; Pause-Menu }
         '3' { Invoke-GuardianChildRestore; Write-Ok 'Команда восстановления выполнена.'; Pause-Menu }
         '4' { }
+        '5' { Show-GuardianHistory }
+        '6' { Set-GuardianMode; Pause-Menu }
+        '7' { Set-GuardianPause; Pause-Menu }
+        '8' { Open-GuardianLog }
         '0' { exit 0 }
         default { }
     }

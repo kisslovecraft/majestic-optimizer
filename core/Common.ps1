@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Continue'
 
 $script:ToolName    = 'Majestic Optimizer'
-$script:ToolVersion = '1.1.0'
+$script:ToolVersion = '1.2.0'
 $script:CoreDir     = $PSScriptRoot
 $script:RootDir     = Split-Path -Parent $PSScriptRoot
 $script:DataRoot    = $null
@@ -66,6 +66,15 @@ function Initialize-Environment {
         Write-Log "=== $script:ToolName $script:ToolVersion ==="
         Write-Log "Папка данных: $script:DataRoot"
     }
+}
+
+function Get-GuardianDataDir {
+    if ($script:DataRoot) {
+        $current = [IO.Path]::GetFullPath($script:DataRoot)
+        if ((Split-Path -Leaf $current) -eq 'guardian') { return $current }
+        return (Join-Path $current 'guardian')
+    }
+    return (Join-Path $script:RootDir 'data\guardian')
 }
 
 function Write-Log {
@@ -329,6 +338,7 @@ function Get-State {
         SessionActive = $false
         SessionStarted = $null
         GuardianSessionActive = $false
+        GuardianSessionStarted = $null
         MajesticJsonBackup = $null
         MajesticJsonTarget = $null
         DebloatTasks = @()

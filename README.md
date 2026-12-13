@@ -1,7 +1,20 @@
-﻿# Majestic Optimizer 1.1
+﻿# Majestic Optimizer 1.2
 
 **Оптимизация GTA 5 / Majestic RP для Windows 10/11.**  
 Не чудо-батник с «300 FPS», а набор обратимых настроек. По умолчанию — **игровая сессия**: запустил перед игрой, после игры нажал **9. ВЕРНУТЬ КАК БЫЛО** — без перезагрузки. Постоянный максимум с VBS/Hyper-V — отдельный пункт 13.
+
+---
+
+## Новое в 1.2
+
+- **Guardian 2.0**: мягкий/агрессивный режим, пауза, история сессий (FPS/время/сервер), сводка по серверам, просмотр лога, авто-восстановление после GTA.
+- **Smart Auto-Tune**: 30-секундный замер и вердикт CPU/GPU/VRAM/температура/лимит 80 FPS.
+- **Анализ логов Majestic**: ошибки, варнинги, object model, promise rejection, топ ошибок и предупреждений.
+- **Game-Ready Check**: один экран перед игрой — питание, Game Mode, HAGS, HVCI, GTA fullscreen, NPI, диск, GPU.
+- **Менеджер кэша 2.0**: размер/дата/выбор папок для удаления.
+- **Точечный откат** и **отчёт изменений** (старое → новое).
+- **Диагностический ZIP**, **Uninstall.bat**, **проверка обновлений**.
+- **English README** (`README_EN.md`) для передачи друзьям.
 
 ---
 
@@ -109,10 +122,16 @@
 
 В меню `Guardian.bat`:
 
-1. Включить автопилот (задача при входе в Windows).
+1. Включить автопилот.
 2. Выключить и вернуть всё.
 3. Вернуть всё сейчас.
-4. Статус.
+4. Обновить статус.
+5. История сессий (FPS/время/сервер).
+6. Режим: мягкий / агрессивный.
+7. Пауза / продолжить.
+8. Открыть лог Guardian.
+
+**Мягкий режим** — без агрессивных служб, визуальных эффектов, Power Throttling и глобального FSO. **Агрессивный** — полная игровая сессия. Пауза не мешает уже начатой сессии восстановиться после выхода из игры.
 
 `GuardianRestore.bat` — аварийный откат, если что-то зависло. Guardian использует **свою** папку `data\guardian`, поэтому не конфликтует с main-оптимизацией и debloat.
 
@@ -252,7 +271,7 @@ NPI — сторонний инструмент, в ZIP не входит. Ск�
 
 ## Передача другу
 
-Меню → **`10. Подготовить ZIP для передачи`**. Получишь `MajesticOptimizer-v1.1.0-portable.zip`.
+Меню → **`10. Подготовить ZIP для передачи`**. Получишь `MajesticOptimizer-v1.2.0-portable.zip`.
 
 В ZIP **не входят** `data/backups/logs` — твои пути и история не утекут. Другу нужно:
 
@@ -268,6 +287,7 @@ NPI — сторонний инструмент, в ZIP не входит. Ск�
 ## Откат
 
 - **`Restore.bat`** — полный откат.
+- **`8. Дополнительно` → `14`** — точечный откат (только GTA/NVIDIA/службы/питание/Defender) и отчёт «старое → новое».
 - Восстанавливаются: реестр (журнал оригинальных значений), службы, схема питания, исключения Defender, VBS/Hyper-V (`hypervisorlaunchtype`), NVIDIA-профиль через NPI (если был применён), `settings.xml` (оригинал из `data/backups/gta-settings`).
 - **Не восстанавливаются**: удалённые кэши/логи/корзина — это очистка.
 - После HAGS/VBS/Hyper-V нужна перезагрузка. После отката максимума WSL/Docker снова заработают.
@@ -312,19 +332,27 @@ WindowsDebloat.bat         отдельный debloat Windows 10/11
 WindowsDebloatRestore.bat  откат только debloat
 Guardian.bat               установка/статус скрытого автопилота
 GuardianRestore.bat        аварийный откат автопилота
+Uninstall.bat              снять всё и удалить данные
+README_EN.md               English quick guide
+CHANGELOG.md               история версий
 LICENSE                    MIT
 core/Common.ps1            логи, журнал реестра, состояние
 core/Detect.ps1            железо, пути Majestic/GTA, FPS из логов
 core/Tweaks.ps1            питание, GameDVR, MMCSS, сеть, Defender, HAGS, HVCI
-core/Game.ps1              settings.xml, кэш, очистка
+core/Game.ps1              settings.xml, кэш, очистка, Reduce
 core/Diagnostics.ps1       диагностика и замер 60 сек
+core/Analyze.ps1           логи, preflight, auto-tune, кэш-менеджер
+core/History.ps1           история сессий, отчёт, diag ZIP, обновления
+core/RestoreTools.ps1      точечный откат
 core/Boost.ps1             фоновые процессы + вотчер приоритета
 core/Restore.ps1           восстановление
 core/Pack.ps1              сборка ZIP
 core/Nvidia.ps1            NVIDIA Profile Inspector (опционально)
 core/WindowsDebloat.ps1    телеметрия/службы Windows
-core/Guardian.ps1          скрытый вотчер GTA5
-core/GuardianMenu.ps1      установка/статус автопилота
+core/Guardian.ps1          скрытый вотчер GTA5 + история
+core/GuardianMenu.ps1      установка/статус/режимы автопилота
+core/GuardianConfig.ps1    настройки Guardian
+core/Uninstall.ps1         удаление/откат
 core/Main.ps1              меню
 nvidia/GTA5-Majestic.nip   профиль NVIDIA для GTA5
 nvidia/GTA5-Default.nip    откат профиля NVIDIA

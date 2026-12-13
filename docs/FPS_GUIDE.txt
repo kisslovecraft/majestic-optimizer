@@ -205,3 +205,16 @@ MAJESTIC REDUCE (4 -> 6):
 Максимум, что даёт железо: 5700X3D/5800X3D (+30-60%).
 300 FPS - это другая платформа, другой бюджет и другая игра (не Majestic).
 Целься в 120-141 FPS на своём 143 Гц мониторе.
+
+12. НОВЫЕ ИНСТРУМЕНТЫ 1.2
+-------------------------
+- Guardian 2.0: мягкий/агрессивный режим, пауза, история сессий (FPS/время/сервер), лог.
+- Smart Auto-Tune: 30 сек, вердикт CPU/GPU/VRAM/температура/лимит 80 FPS.
+- Анализ логов Majestic: ошибки, варнинги, object model, promise rejection.
+- Game-Ready Check: питание, Game Mode, HAGS, HVCI, GTA fullscreen, NPI, диск, GPU.
+- Менеджер кэша 2.0: размер/дата/выборочное удаление.
+- Точечный откат и отчёт изменений: Start.bat -> 8 -> 14.
+- Диагностический ZIP: Start.bat -> 7 -> 6.
+- Uninstall.bat: снять Guardian, вернуть main/debloat, удалить data.
+- Проверка обновлений: Start.bat -> 8 -> 15.
+- English quick guide: README_EN.md.

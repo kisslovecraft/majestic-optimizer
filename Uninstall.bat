@@ -1,0 +1,16 @@
+@echo off
+setlocal EnableExtensions
+chcp 65001 >nul
+cd /d "%~dp0"
+title Majestic Optimizer - Uninstall
+
+fltmc >nul 2>&1
+if errorlevel 1 (
+    echo Administrator rights required. Restarting with UAC...
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+    exit /b
+)
+
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0core\Uninstall.ps1"
+pause
+exit /b

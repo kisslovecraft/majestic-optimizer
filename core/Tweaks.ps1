@@ -770,6 +770,11 @@ function Invoke-SessionTweaks {
     return $result
 }
 
+function Invoke-SoftSessionTweaks {
+    param($GameInfo)
+    return (Invoke-RecommendedTweaks -GameInfo $GameInfo -SkipHags)
+}
+
 function Invoke-MaximumTweaks {
     param($GameInfo)
 

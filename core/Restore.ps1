@@ -251,7 +251,13 @@ function Invoke-Restore {
     if ($summary.NvidiaChanged) { $total++ }
 
     if ($total -eq 0) {
-        Write-Info 'Нечего восстанавливать: активных изменений нет.'
+        $stateNow = Get-State
+        if ($stateNow.GuardianSessionActive -or $stateNow.SessionActive) {
+            try { Remove-Item -LiteralPath $script:StatePath -Force -ErrorAction SilentlyContinue } catch { }
+            Write-Info 'Сессия закрыта: активных изменений для отката нет.'
+        } else {
+            Write-Info 'Нечего восстанавливать: активных изменений нет.'
+        }
         return
     }
 
