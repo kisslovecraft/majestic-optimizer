@@ -236,7 +236,10 @@ function Stop-BoostFromRestore {
 }
 
 function Invoke-Restore {
-    param([switch]$NoConfirm)
+    param(
+        [switch]$NoConfirm,
+        [switch]$Silent
+    )
 
     $summary = Get-RestoreSummary
     $total = $summary.RegistryItems + $summary.Services + $summary.DefenderExclusions + $summary.DebloatTasks
@@ -280,8 +283,10 @@ function Invoke-Restore {
     if (Get-Process -Name 'GTA5' -ErrorAction SilentlyContinue) {
         $gameRunning = $true
         Write-Warn 'GTA V запущена. Настройки settings.xml не будут восстановлены, пока игра работает.'
-        if (-not (Confirm-Action 'Продолжить без восстановления настроек GTA?')) {
-            return
+        if (-not $Silent) {
+            if (-not (Confirm-Action 'Продолжить без восстановления настроек GTA?')) {
+                return
+            }
         }
     }
 

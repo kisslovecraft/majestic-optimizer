@@ -110,7 +110,13 @@ WINDOWS DEBLOAT:
   DiagTrack/dmwappushservice/WerSvc/RetailDemo/Maps/Fax/RemoteRegistry/WMP
   и задачи телеметрии. Опционально - WSearch/SysMain/Xbox.
 - Не трогает Defender, Windows Update, аудио, сеть, печать.
-- Откат: Restore.bat (общий журнал/состояние).
+- Откат: WindowsDebloatRestore.bat (своя папка data\debloat).
+
+GUARDIAN (скрытый автопилот):
+- Guardian.bat ставит задачу Windows, которая скрытно следит за GTA5/лаунчером.
+- При запуске применяет игровую сессию без reboot, ставит GTA5 High.
+- После выхода из GTA5 ждёт 60 сек и возвращает всё; при перезапуске игры откат отменяется.
+- GuardianRestore.bat - аварийный откат. Своя папка data\guardian.
 
 NVIDIA:
 - Вручную: NVIDIA App -> Low Latency Ultra, Power max, VSync off, High performance.

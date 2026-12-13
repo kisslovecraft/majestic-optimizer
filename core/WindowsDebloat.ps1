@@ -2,19 +2,30 @@
 # Windows Debloat - telemetry, ads and unnecessary services.
 # Restore: Restore.bat (uses the same backup journal/state).
 
-param([switch]$Aggressive)
+param(
+    [switch]$Aggressive,
+    [switch]$Restore
+)
 
 $ErrorActionPreference = 'Continue'
 
 . (Join-Path $PSScriptRoot 'Common.ps1')
 . (Join-Path $PSScriptRoot 'Tweaks.ps1')
+. (Join-Path $PSScriptRoot 'Restore.ps1')
 
-Initialize-Environment
+$debloatData = Join-Path $script:RootDir 'data\debloat'
+Initialize-Environment -DataRoot $debloatData
 
 if (-not (Test-Admin)) {
     Write-Err 'Нужны права администратора. Запусти WindowsDebloat.bat (он запросит UAC).'
     Read-Host 'Нажми Enter' | Out-Null
     exit 1
+}
+
+if ($Restore) {
+    Invoke-Restore -NoConfirm
+    Read-Host 'Нажми Enter, чтобы закрыть' | Out-Null
+    exit 0
 }
 
 $build = [Environment]::OSVersion.Version.Build
@@ -193,7 +204,7 @@ Write-Host '  - службы DiagTrack, dmwappushservice, WerSvc, RetailDemo, Ma
 Write-Host '  - задачи телеметрии Windows.'
 Write-Host ''
 Write-Host 'НЕ трогаю: Defender, Windows Update, аудио, сеть, печать и критические службы.' -ForegroundColor Green
-Write-Host 'Откат: Restore.bat (рядом с этим батником).' -ForegroundColor Gray
+Write-Host 'Откат: WindowsDebloatRestore.bat (рядом с этим батником).' -ForegroundColor Gray
 Write-Host ''
 
 if (-not (Confirm-Action 'Применить debloat?' -DefaultYes)) {
@@ -225,6 +236,6 @@ Write-Host '============================================================' -Foreg
 Write-Host '  ГОТОВО' -ForegroundColor Green
 Write-Host '============================================================' -ForegroundColor DarkCyan
 Write-Host 'Часть изменений применится после перезагрузки или перезахода.' -ForegroundColor Gray
-Write-Host 'Вернуть всё: Restore.bat.' -ForegroundColor Yellow
+Write-Host 'Вернуть всё: WindowsDebloatRestore.bat.' -ForegroundColor Yellow
 Write-Host ''
 Read-Host 'Нажми Enter, чтобы закрыть' | Out-Null

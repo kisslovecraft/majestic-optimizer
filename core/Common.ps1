@@ -15,14 +15,26 @@ $script:JournalPath = $null
 $script:StatePath   = $null
 
 function Initialize-Environment {
-    param([switch]$Quiet)
-
-    if ($script:DataRoot -and (Test-Path -LiteralPath $script:DataRoot)) { return }
-
-    $candidates = @(
-        (Join-Path $script:RootDir 'data'),
-        (Join-Path $env:LOCALAPPDATA 'MajesticOptimizer')
+    param(
+        [switch]$Quiet,
+        [string]$DataRoot
     )
+
+    if ($DataRoot) {
+        $requested = [IO.Path]::GetFullPath($DataRoot)
+        if ($script:DataRoot -and (Test-Path -LiteralPath $script:DataRoot)) {
+            $current = [IO.Path]::GetFullPath($script:DataRoot)
+            if ($current -eq $requested) { return }
+        }
+        $script:DataRoot = $null
+        $candidates = @($requested)
+    } else {
+        if ($script:DataRoot -and (Test-Path -LiteralPath $script:DataRoot)) { return }
+        $candidates = @(
+            (Join-Path $script:RootDir 'data'),
+            (Join-Path $env:LOCALAPPDATA 'MajesticOptimizer')
+        )
+    }
 
     foreach ($dir in $candidates) {
         try {
@@ -316,6 +328,7 @@ function Get-State {
         NvidiaBackupPath = $null
         SessionActive = $false
         SessionStarted = $null
+        GuardianSessionActive = $false
         MajesticJsonBackup = $null
         MajesticJsonTarget = $null
         DebloatTasks = @()

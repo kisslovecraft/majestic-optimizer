@@ -93,7 +93,28 @@
 - по желанию (вопрос в конце) — Windows Search, SysMain и Xbox-службы.
 
 **Не трогает:** Defender, Windows Update, аудио, сеть, печать и критические службы.
-**Откат:** `Restore.bat` — он видит те же журналы/состояние, что и основной инструмент.
+**Откат:** `WindowsDebloatRestore.bat` — у debloat теперь **своя** папка данных и свой журнал, он не смешивается с остальным инструментом.
+
+---
+
+## Majestic Guardian — скрытый автопилот
+
+`Guardian.bat` устанавливает скрытую задачу Windows, которая сидит в фоне:
+
+- при запуске **Majestic Launcher / GTA5** применяет игровую сессию (без reboot, без VBS/HAGS);
+- ставит `GTA5.exe` приоритет High;
+- когда GTA5 закрылась — ждёт 60 секунд и **автоматически возвращает всё** («красивую винду»);
+- если игра перезапустилась — откат отменяется, сессия продолжается;
+- если игра не запустилась, а лаунчер закрылся — откат через 10 секунд.
+
+В меню `Guardian.bat`:
+
+1. Включить автопилот (задача при входе в Windows).
+2. Выключить и вернуть всё.
+3. Вернуть всё сейчас.
+4. Статус.
+
+`GuardianRestore.bat` — аварийный откат, если что-то зависло. Guardian использует **свою** папку `data\guardian`, поэтому не конфликтует с main-оптимизацией и debloat.
 
 ---
 
@@ -286,8 +307,11 @@ NPI — сторонний инструмент, в ZIP не входит. Ск�
 
 ```
 Start.bat                  запуск (UAC)
-Restore.bat                полный откат
+Restore.bat                полный откат main-инструмента
 WindowsDebloat.bat         отдельный debloat Windows 10/11
+WindowsDebloatRestore.bat  откат только debloat
+Guardian.bat               установка/статус скрытого автопилота
+GuardianRestore.bat        аварийный откат автопилота
 LICENSE                    MIT
 core/Common.ps1            логи, журнал реестра, состояние
 core/Detect.ps1            железо, пути Majestic/GTA, FPS из логов
@@ -299,6 +323,8 @@ core/Restore.ps1           восстановление
 core/Pack.ps1              сборка ZIP
 core/Nvidia.ps1            NVIDIA Profile Inspector (опционально)
 core/WindowsDebloat.ps1    телеметрия/службы Windows
+core/Guardian.ps1          скрытый вотчер GTA5
+core/GuardianMenu.ps1      установка/статус автопилота
 core/Main.ps1              меню
 nvidia/GTA5-Majestic.nip   профиль NVIDIA для GTA5
 nvidia/GTA5-Default.nip    откат профиля NVIDIA
