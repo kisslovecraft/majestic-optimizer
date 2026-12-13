@@ -189,6 +189,7 @@ function New-DiagnosticZip {
     try {
         if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
         New-Item -ItemType Directory -Path $stage -Force | Out-Null
+        $game = Get-GameInfo
 
         $logSources = @(
             @{ Dir = $script:LogDir; Name = 'main-logs' },
@@ -205,6 +206,17 @@ function New-DiagnosticZip {
                 ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $target -Force }
         }
 
+        if (Get-Command Get-MajesticClientLogPath -ErrorAction SilentlyContinue) {
+            $clientLog = Get-MajesticClientLogPath -GameInfo $game
+            if ($clientLog -and (Test-Path -LiteralPath $clientLog)) {
+                try {
+                    $target = Join-Path $stage 'majestic-logs'
+                    New-Item -ItemType Directory -Path $target -Force | Out-Null
+                    Copy-Item -LiteralPath $clientLog -Destination $target -Force -ErrorAction Stop
+                } catch { }
+            }
+        }
+
         $summary = @()
         $summary += 'Majestic Optimizer diagnostic report'
         $summary += 'Version: ' + $script:ToolVersion
@@ -217,7 +229,6 @@ function New-DiagnosticZip {
         $summary += ('OS: ' + $hw.OsCaption + ' build ' + $hw.OsBuild)
         $summary += ''
         $summary += 'Recent FPS:'
-        $game = Get-GameInfo
         $fps = Get-LastFpsReport -LogPath $game.FpsLog
         if ($fps) {
             $summary += ('' + $fps.Min + '-' + $fps.Max + ' avg ' + $fps.Avg + ', last ' + $fps.Last)

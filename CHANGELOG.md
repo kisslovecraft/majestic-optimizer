@@ -4,7 +4,7 @@
 
 Bug-fix patch after review:
 
-- Diagnostic ZIP now separates `main-logs`, `guardian-logs` and `debloat-logs`; same-named files no longer overwrite each other.
+- Diagnostic ZIP now separates `main-logs`, `guardian-logs`, `debloat-logs` and adds the latest `majestic-logs\client_*.log`; same-named files no longer overwrite each other.
 - Cache Manager refuses to delete while GTA5 or Majestic Launcher is running and asks for extra confirmation before deleting the newest cache.
 - Selective GTA restore now also refuses to overwrite `settings.xml` while GTA5 is running.
 - `Uninstall.bat` closes GTA/launcher first, stops stray Guardian processes, reports incomplete restore, and runs the debloat restore hidden with `-Silent` (no hanging `Read-Host`).

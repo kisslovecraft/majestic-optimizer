@@ -185,8 +185,18 @@ while ($true) {
         '1' { Install-Guardian; Pause-Menu }
         '2' { Uninstall-Guardian; Pause-Menu }
         '3' {
-            if (Invoke-GuardianChildRestore) { Write-Ok 'Восстановление выполнено.' }
-            else { Write-Warn 'Откат неполный: закрой GTA и запусти GuardianRestore.bat.' }
+            try { Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue } catch { }
+            Stop-GuardianProcesses
+            $restored = Invoke-GuardianChildRestore
+            if ($restored) {
+                Write-Ok 'Восстановление выполнено.'
+                if (Get-GuardianTask) {
+                    Start-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+                    Write-Info 'Автопилот снова запущен.'
+                }
+            } else {
+                Write-Warn 'Откат неполный: закрой GTA и запусти GuardianRestore.bat.'
+            }
             Pause-Menu
         }
         '4' { }
