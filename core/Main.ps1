@@ -68,8 +68,8 @@ function Show-Disclaimer {
     Write-Host '3. Закрой GTA V перед оптимизацией настроек игры.'
     Write-Host '4. Не запускай игру во время изменения settings.xml.'
     Write-Host '5. Античит не трогается: файлы игры и клиент Majestic не изменяются.'
-    Write-Host '6. Режим "Максимальная эффективность" (пункт 1, Enter) отключает VBS/Hyper-V.' -ForegroundColor Yellow
-    Write-Host '   WSL2, Docker, Windows Sandbox и Android не будут работать до Restore.bat.' -ForegroundColor Yellow
+    Write-Host '6. Пункт 1 (Enter) - временная игровая сессия: без VBS/Hyper-V и без reboot.' -ForegroundColor Green
+    Write-Host '   Пункт 13 - постоянный максимум: отключает VBS/Hyper-V, WSL/Docker до Restore.bat.' -ForegroundColor Yellow
     Write-Host ''
     $refresh = if ($script:Hardware -and $script:Hardware.RefreshRate -gt 0) { [string]$script:Hardware.RefreshRate } else { '' }
     if ($refresh) {
@@ -83,7 +83,7 @@ function Show-Disclaimer {
 function Show-MainMenu {
     Show-ToolHeader -Hardware $script:Hardware -Game $script:GameInfo -Fps $script:Fps
     Write-Host ''
-    Write-Host '  1. МАКСИМАЛЬНАЯ ЭФФЕКТИВНОСТЬ (всё включено) [Enter]' -ForegroundColor Magenta
+    Write-Host '  1. ИГРОВАЯ СЕССИЯ (временно, без перезагрузки) [Enter]' -ForegroundColor Cyan
     Write-Host '  2. Система и Windows'
     Write-Host '  3. Сеть и пинг'
     Write-Host '  4. GTA V / Majestic'
@@ -91,14 +91,70 @@ function Show-MainMenu {
     Write-Host '  6. Очистка кэша и мусора'
     Write-Host '  7. Диагностика и замер FPS'
     Write-Host '  8. Дополнительно / агрессивные твики' -ForegroundColor Yellow
-    Write-Host '  9. Восстановить всё (Restore)' -ForegroundColor Red
+    Write-Host '  9. ВЕРНУТЬ КАК БЫЛО (Restore)' -ForegroundColor Red
     Write-Host ' 10. Подготовить ZIP для передачи'
     Write-Host ' 11. Гайд: почему нет 300 FPS и что реально помогает'
     Write-Host ' 12. Безопасная оптимизация (без VBS/Hyper-V/служб)' -ForegroundColor Green
+    Write-Host ' 13. МАКСИМАЛЬНАЯ ЭФФЕКТИВНОСТЬ (постоянно, VBS/Hyper-V)' -ForegroundColor Magenta
     Write-Host '  0. Выход'
     Write-Host ''
+    Write-Host '  Сессия: запустил перед игрой -> после игры пункт 9. Без reboot.' -ForegroundColor DarkGray
     Write-Host '  Все изменения обратимы. Игра и античит не модифицируются.' -ForegroundColor DarkGray
     Write-Host ''
+}
+
+function Show-SessionOptimization {
+    Show-ToolHeader -Hardware $script:Hardware -Game $script:GameInfo -Fps $script:Fps
+    Write-Host ''
+    Write-Host '=== ИГРОВАЯ СЕССИЯ (ВРЕМЕННО) ===' -ForegroundColor Cyan
+    Write-Host 'Всё, что можно применить без перезагрузки: питание, Game DVR, MMCSS, сеть,'
+    Write-Host 'Defender-исключения, fullscreen-флаг, агрессивные службы, визуальные эффекты,'
+    Write-Host 'фон, Power Throttling, глобальный FSO-off, настройки GTA и NVIDIA-профиль (если NPI).'
+    Write-Host ''
+    Write-Host 'HAGS, VBS/Hyper-V и Memory Integrity НЕ трогаются: перезагрузка не нужна.' -ForegroundColor Green
+    Write-Warn 'После игры нажми "9. ВЕРНУТЬ КАК БЫЛО" или запусти Restore.bat - всё вернётся без reboot.'
+    Write-Host ''
+
+    if (Test-GameRunning) {
+        Write-Err 'GTA V запущена. Закрой игру и повтори.'
+        Pause-Menu
+        return
+    }
+
+    if (-not (Confirm-Action 'Запустить игровую сессию?' -DefaultYes)) {
+        return
+    }
+
+    $result = Invoke-SessionTweaks -GameInfo $script:GameInfo
+    Invoke-GameTweaks -GameInfo $script:GameInfo | Out-Null
+
+    if (Get-NpiPath) {
+        if (Confirm-Action 'Найден NVIDIA Profile Inspector. Применить NVIDIA-профиль GTA5?' -DefaultYes) {
+            Invoke-NpiImport -Kind Max | Out-Null
+        }
+    } else {
+        Write-Info 'NPI не найден: NVIDIA-настройки не применены. Инструкция: nvidia\README.txt.'
+    }
+
+    $state = Get-State
+    $state.SessionActive = $true
+    $state.SessionStarted = (Get-Date).ToString('s')
+    Save-State $state
+
+    Write-Host ''
+    Write-Host '============================================================' -ForegroundColor DarkCyan
+    Write-Host '  СЕССИЯ АКТИВНА' -ForegroundColor Green
+    Write-Host '============================================================' -ForegroundColor DarkCyan
+    Write-Host 'Запускай Majestic и играй. Перезагрузка не нужна.' -ForegroundColor Cyan
+    Write-Host ''
+    Write-Host 'Когда закончишь:' -ForegroundColor Yellow
+    Write-Host '  - закрой GTA;'
+    Write-Host '  - запусти Start.bat и выбери 9 "ВЕРНУТЬ КАК БЫЛО";'
+    Write-Host '  - или просто запусти Restore.bat.'
+    Write-Host ''
+    Write-Host 'Службы, питание, FSO и NVIDIA вернутся без reboot. Часть визуальных эффектов - после перезахода.' -ForegroundColor Gray
+    Write-Host ''
+    Pause-Menu
 }
 
 function Show-MaximumOptimization {
@@ -486,13 +542,26 @@ function Show-FpsGuide {
 
 Show-Disclaimer
 
+$sessionState = Get-State
+if ($sessionState.SessionActive) {
+    Clear-Host
+    Write-Host '=== АКТИВНА ИГРОВАЯ СЕССИЯ ===' -ForegroundColor Yellow
+    Write-Host 'Ты уже запускал временную оптимизацию.' -ForegroundColor Gray
+    Write-Host 'После игры верни всё: пункт 9 "ВЕРНУТЬ КАК БЫЛО" или Restore.bat.' -ForegroundColor Gray
+    Write-Host ''
+    if (Confirm-Action 'Вернуть всё сейчас?' ) {
+        Invoke-Restore -NoConfirm
+        Pause-Menu
+    }
+}
+
 while ($true) {
     Show-MainMenu
     $choice = Read-Host 'Выбор (Enter = 1)'
     if ([string]::IsNullOrWhiteSpace($choice)) { $choice = '1' }
 
     switch ($choice) {
-        '1' { Show-MaximumOptimization }
+        '1' { Show-SessionOptimization }
         '2' { Show-SystemMenu }
         '3' { Show-NetworkMenu }
         '4' { Show-GameSubMenu }
@@ -517,6 +586,7 @@ while ($true) {
         '10' { New-PortableZip; Pause-Menu }
         '11' { Show-FpsGuide }
         '12' { Show-SafeOptimization }
+        '13' { Show-MaximumOptimization }
         '0' {
             Write-Log 'Выход.'
             exit 0

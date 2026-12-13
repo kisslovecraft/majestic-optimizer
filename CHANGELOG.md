@@ -2,9 +2,9 @@
 
 ## 1.1.0 — 2026-12-13
 
-- **Maximum Efficiency** is now the default mode (press Enter in the main menu).
+- **Game Session** is now the default mode (press Enter): temporary, no reboot, no VBS/Hyper-V/HAGS changes.
+- Added **Permanent Maximum Efficiency** as menu item 13: adds HAGS and disables VBS/Hyper-V/Memory Integrity/Credential Guard (requires reboot; breaks WSL/Docker until Restore).
 - Added aggressive services, visual effects, background UWP apps, Power Throttling, global FSO-off.
-- Added **VBS / Hyper-V / Memory Integrity / Credential Guard off** with automatic rollback and reboot handling.
 - Added optional **NVIDIA Profile Inspector** integration with `.nip` profiles:
   - `GTA5-Majestic.nip`: Power max, Low Latency Ultra, VSync off, High performance, Shader Cache 10 GB.
   - `GTA5-Default.nip`: rollback profile.

@@ -721,7 +721,7 @@ function Show-ServicesMenu {
 }
 
 function Invoke-RecommendedTweaks {
-    param($GameInfo)
+    param($GameInfo, [switch]$SkipHags)
 
     $reboot = $false
 
@@ -741,12 +741,33 @@ function Invoke-RecommendedTweaks {
     }
 
     $hw = Get-HardwareInfo
-    if ((Get-Command Test-ModernGpu -ErrorAction SilentlyContinue) -and (Test-ModernGpu $hw.GpuName)) {
+    if (-not $SkipHags -and (Get-Command Test-ModernGpu -ErrorAction SilentlyContinue) -and (Test-ModernGpu $hw.GpuName)) {
         $changed = Invoke-HagsTweak
         if ($changed) { $reboot = $true }
     }
 
     return [pscustomobject]@{ RebootRequired = $reboot }
+}
+
+function Invoke-SessionTweaks {
+    param($GameInfo)
+
+    $result = Invoke-RecommendedTweaks -GameInfo $GameInfo -SkipHags
+
+    $steps = @(
+        @{ Name='Агрессивные службы';             Action={ Invoke-AggressiveServices } },
+        @{ Name='Визуальные эффекты Windows';     Action={ Invoke-VisualEffectsTweaks } },
+        @{ Name='Фоновые приложения Windows';     Action={ Invoke-BackgroundAppsTweaks } },
+        @{ Name='Power Throttling';               Action={ Invoke-PowerThrottlingOff } },
+        @{ Name='Глобальный FSO-off';             Action={ Set-GlobalFsoOff } }
+    )
+
+    foreach ($step in $steps) {
+        Invoke-Step -Name $step.Name -Action $step.Action | Out-Null
+    }
+
+    $result.RebootRequired = $false
+    return $result
 }
 
 function Invoke-MaximumTweaks {

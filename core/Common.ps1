@@ -314,6 +314,8 @@ function Get-State {
         DefenderRealtimeWasEnabled = $null
         NvidiaProfileApplied = $false
         NvidiaBackupPath = $null
+        SessionActive = $false
+        SessionStarted = $null
     }
 
     if (-not $script:StatePath -or -not (Test-Path -LiteralPath $script:StatePath)) {

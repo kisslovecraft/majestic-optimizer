@@ -8,20 +8,20 @@
 -------------
 1. Закрой GTA V и Majestic Launcher.
 2. Запусти Start.bat (UAC -> Да).
-3. Нажми Enter -> "1. МАКСИМАЛЬНАЯ ЭФФЕКТИВНОСТЬ".
-4. Перезагрузись: HAGS, VBS/Hyper-V и часть эффектов применятся только после reboot.
-5. После reboot WSL2, Docker, Windows Sandbox и Android НЕ БУДУТ работать - это ожидаемо.
-   Вернуть: Restore.bat + перезагрузка. Если Docker/WSL нужны - используй пункт 12.
-6. Настрой NVIDIA вручную или подключи NPI (nvidia\README.txt).
-7. Закрой фон через "5. Игровой буст".
-8. Запусти Majestic, зайди на сервер.
-9. Проверь FPS: "7. Диагностика" -> "2. Замер 60 секунд".
+3. Нажми Enter -> "1. ИГРОВАЯ СЕССИЯ". Перезагрузка НЕ нужна.
+4. Настрой NVIDIA вручную или подключи NPI (nvidia\README.txt).
+5. Закрой фон через "5. Игровой буст".
+6. Запусти Majestic, зайди на сервер.
+7. Проверь FPS: "7. Диагностика" -> "2. Замер 60 секунд".
+8. После игры: "9. ВЕРНУТЬ КАК БЫЛО" или Restore.bat. Без reboot.
 
-МАКСИМУМ vs БЕЗОПАСНЫЙ РЕЖИМ
-----------------------------
-1 (Enter) - максимум: службы, визуальные эффекты, фон, Power Throttling,
-глобальный FSO-off, VBS/Hyper-V/Memory Integrity off, HAGS, GTA fullscreen,
-NPI-профиль (если найден). Ломает WSL/Docker/Android до Restore.
+СЕССИЯ vs МАКСИМУМ vs БЕЗОПАСНЫЙ
+--------------------------------
+1 (Enter) - игровая сессия: всё, что можно без reboot. Службы, визуальные эффекты,
+фон, Power Throttling, глобальный FSO-off, GTA fullscreen, NPI. HAGS и VBS/Hyper-V
+НЕ трогает, Docker/WSL работают. После игры пункт 9 возвращает всё.
+13 - постоянный максимум: дополнительно HAGS on и VBS/Hyper-V/Memory Integrity off.
+После reboot WSL2, Docker, Sandbox и Android не работают до Restore.bat + reboot.
 12 - безопасно: без VBS/Hyper-V, служб и глобального FSO. Для работы в Docker/WSL.
 
 ВАЖНО ПРО 300 FPS
@@ -34,21 +34,24 @@ Majestic - тяжёлый RP-сервер, он упирается в один �
 Реальная цель - стабильные 120-141 FPS.
 Подробно: docs\FPS_GUIDE.txt
 
-ЧТО ДЕЛАЕТ МАКСИМУМ
--------------------
+ЧТО ДЕЛАЕТ СЕССИЯ
+-----------------
 - Ultimate Performance, парковка ядер off, PCIe/USB не засыпают.
 - Game DVR/захват off, Game Mode on, Game Bar/виджеты/фон off.
 - MMCSS, приоритеты, Nagle off (пинг).
 - Fullscreen Optimizations off (глобально + GTA5.exe).
 - Исключения Defender для игры и кэша.
-- HAGS (нужна перезагрузка).
 - GTA settings: полный экран вместо borderless, VSync off, AF=4.
 - Агрессивные службы: DiagTrack, WSearch, SysMain, Spooler, Xbox, WerSvc и др.
 - Power Throttling off, визуальные эффекты Windows off.
-- VBS/Hyper-V/Memory Integrity/Credential Guard off (нужна перезагрузка).
 - NVIDIA-профиль через NPI (опционально): Power max, Low Latency Ultra, VSync off.
-- Безопасная очистка CEF/логов/temp.
 - Игровой буст: закрыть фон + приоритет GTA5 High.
+- HAGS и VBS/Hyper-V НЕ трогает, reboot не нужен.
+
+ПОСТОЯННЫЙ МАКСИМУМ (13)
+------------------------
+Дополнительно: HAGS on, VBS/Hyper-V/Memory Integrity/Credential Guard off.
+После reboot WSL/Docker/Android не работают до Restore.bat + reboot.
 
 ЧЕГО НЕ ДЕЛАЕТ
 --------------
@@ -62,7 +65,7 @@ Majestic - тяжёлый RP-сервер, он упирается в один �
 --------------
 Меню -> "10. Подготовить ZIP для передачи".
 В ZIP не входят backups/logs (личные данные) и NPI (скачивается отдельно).
-Другу: распаковать, Start.bat от администратора, Enter (максимум) или 12 (безопасно).
+Другу: распаковать, Start.bat от администратора, Enter (сессия) или 12/13.
 Откат: Restore.bat.
 
 ОТКАТ
@@ -77,7 +80,8 @@ VBS/Hyper-V, NVIDIA-профиль (если NPI) и settings.xml.
 - Игра не запускается в fullscreen -> Restore.bat.
 - Пропал оверлей Majestic -> Restore.bat.
 - После HAGS фризы -> "8. Дополнительно" -> HAGS выключить, перезагрузка.
-- Docker/WSL не работают после максимума -> Restore.bat + перезагрузка.
+- Docker/WSL не работают после постоянного максимума -> Restore.bat + перезагрузка.
+- После сессии всё вернулось не сразу -> часть визуальных эффектов применится после перезахода.
 - NPI не нашёл профиль -> открой NPI, выбери Grand Theft Auto V, Import -> Merge.
 - Не найдена игра -> "4. GTA V / Majestic" -> "5. Указать путь вручную".
 

@@ -86,14 +86,14 @@ NVIDIA App -> Graphics -> GTA V -> Driver Settings.
 - исключения Defender для игры и кэша;
 - HAGS (нужна перезагрузка).
 
-Максимальный режим (пункт 1, Enter) дополнительно:
-- отключает агрессивные службы (WSearch, SysMain, Spooler, Xbox, WerSvc и др.);
-- отключает визуальные эффекты, фон, виджеты, Game Bar;
-- отключает Power Throttling;
-- включает глобальный FSO-off;
-- отключает VBS/Hyper-V/Memory Integrity/Credential Guard.
-После reboot WSL2, Docker, Windows Sandbox и Android не работают до Restore.bat.
-Если они нужны - используй безопасный режим (12).
+Максимальный режим:
+- 1 (Enter) - игровая сессия: агрессивные службы, визуальные эффекты, фон,
+  Power Throttling, глобальный FSO-off. HAGS и VBS/Hyper-V не трогает,
+  reboot не нужен, Docker/WSL работают. После игры пункт 9 возвращает всё.
+- 13 - постоянный максимум: дополнительно HAGS on и VBS/Hyper-V/Memory
+  Integrity/Credential Guard off. После reboot WSL2, Docker, Windows Sandbox
+  и Android не работают до Restore.bat + reboot.
+- 12 - безопасный режим: без VBS/Hyper-V, служб и глобального FSO.
 
 Дополнительно:
 - Не ставь "чистильщики реестра" и "FPS boosters" - чаще вредят.
@@ -101,7 +101,7 @@ NVIDIA App -> Graphics -> GTA V -> Driver Settings.
 - Не отключай pagefile полностью.
 - Memory Integrity (HVCI) можно выключить в "Дополнительно" (риск безопасности,
   но WSL/Docker работают). Это +3-10% в CPU-bound, не по умолчанию.
-- VBS/Hyper-V не отключай, если пользуешься Docker/WSL: используй безопасный режим 12.
+- Если пользуешься Docker/WSL - сессия (1) или безопасный режим (12), не 13.
 - Defender real-time в максимуме остаётся включён; отдельный пункт 11 его выключает.
 
 NVIDIA:
