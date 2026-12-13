@@ -1,0 +1,186 @@
+﻿MAJESTIC OPTIMIZER: ПОДРОБНЫЙ ГАЙД ПО FPS
+=========================================
+
+Кому: GTA 5 Legacy / Majestic RP, Windows 10/11, Ryzen 5 5600 + RTX 4060 (пример).
+Цель: максимум FPS и стабильности. Не цель: реклама "300 FPS".
+
+
+1. ПОЧЕМУ В MAJESTIC НЕТ 300 FPS
+--------------------------------
+GTA V - старый движок, но Majestic добавляет:
+- тысячи серверных JS-скриптов;
+- кастомные машины, одежду, дома, интерьеры, HUD;
+- синхронизацию 100+ игроков;
+- 100+ ГБ стриминговых ресурсов в кэше.
+
+Главный поток CPU считает игру, физику, сеть и скрипты. Видеокарта часто
+простаивает и ждёт CPU. Поэтому 300 FPS не получаются ни батником, ни
+"оптимизатором", ни заменой settings.xml.
+
+Твой лог Majestic за 13.12.2026: 32-80 FPS. Это реальная база.
+После нормальной оптимизации реалистично:
+- город/толпа: 50-100 FPS;
+- тихие районы/интерьеры: 90-140 FPS;
+- 1% low: заметно ровнее, если закрыть фон и включить PBO.
+
+300 FPS требуют:
+- 9800X3D / 14900K / 285K + быстрая tuned RAM;
+- пустой сервер или одиночная GTA;
+- низкое разрешение.
+Даже там в толпе 300 не гарантированы. На 5600 это фантастика.
+
+
+2. ЧТО РЕАЛЬНО ДАЁТ ПРИРОСТ (ПО ПРИОРИТЕТУ)
+-------------------------------------------
+1) Закрыть фоновые программы: браузер, Discord-оверлей, Qwen, Ollama, Docker,
+   торрент, Overwolf, FACEIT, Xbox Game Bar. +5-15% и меньше фризов.
+2) PBO + Curve Optimizer -10/-15/-20 в BIOS. +5-10% в CPU-bound.
+3) Апгрейд CPU на AM4: Ryzen 7 5700X3D или 5800X3D. +30-60% в Majestic.
+   Это лучший апгрейд за деньги, без смены платы и RAM.
+4) Полный экран вместо borderless. +5-10%, ниже input lag.
+5) NVIDIA: Low Latency Ultra, Prefer max performance, VSync off.
+6) Ultimate Performance + HAGS + исключения Defender. +2-8% и стабильность.
+7) Закрыть лишние службы (осторожно). +0-3%.
+8) 144 Гц монитор: целься в 120-141 FPS, а не в 300. Выше 143 Гц не видно.
+
+
+3. NVIDIA: ПОШАГОВО
+-------------------
+NVIDIA App -> Graphics -> GTA V -> Driver Settings.
+(Или NVIDIA Control Panel -> Управление параметрами 3D -> Программные настройки -> GTA5.exe.)
+
+- Power management mode: Prefer maximum performance
+- Low Latency Mode: Ultra (при фризах: On)
+- Vertical sync: Off
+- Max frame rate: Off (или 141 при 143 Гц для ровного frame pacing)
+- Texture filtering - Quality: High performance
+- Texture filtering - Anisotropic sample optimization: On
+- Texture filtering - Negative LOD bias: Allow
+- Threaded optimization: On
+- Shader Cache Size: 10 GB / Unlimited
+- Monitor Technology: G-Sync Compatible (если есть)
+- OpenGL rendering GPU: RTX 4060
+
+Отключи Instant Replay/оверлей, если не нужен. Не используй "Optimize" -
+он может поднять настройки. Драйвер обновляй, но не в день игры.
+
+
+4. BIOS / CPU
+-------------
+- XMP/DOCP: у тебя 4x8 ГБ Kingston 3600, реально 3600 - хорошо.
+- PBO: BIOS -> Precision Boost Overdrive -> Advanced.
+- Curve Optimizer: All Cores, Negative -10 (потом -15/-20), тест стабильности.
+- Проверь температуры HWiNFO64: в игре лучше <85°C. Если 90°C+ - троттлинг.
+- Обнови BIOS и chipset driver AMD. Включи Resizable BAR, если поддерживается.
+- Апгрейд: 5700X3D/5800X3D. Проверь поддержку BIOS на сайте MSI для MS-7C91.
+- Не гони RAM выше 3600 без понимания FCLK; 4 плашки на 5600 и так на пределе.
+
+
+5. WINDOWS
+----------
+Инструмент уже делает:
+- Ultimate Performance, парковка ядер off, мин. частота 100% (десктоп);
+- Game DVR/захват off, Game Mode on;
+- MMCSS/приоритеты;
+- Fullscreen Optimizations off для GTA5.exe;
+- исключения Defender для игры и кэша;
+- HAGS (нужна перезагрузка).
+
+Максимальный режим (пункт 1, Enter) дополнительно:
+- отключает агрессивные службы (WSearch, SysMain, Spooler, Xbox, WerSvc и др.);
+- отключает визуальные эффекты, фон, виджеты, Game Bar;
+- отключает Power Throttling;
+- включает глобальный FSO-off;
+- отключает VBS/Hyper-V/Memory Integrity/Credential Guard.
+После reboot WSL2, Docker, Windows Sandbox и Android не работают до Restore.bat.
+Если они нужны - используй безопасный режим (12).
+
+Дополнительно:
+- Не ставь "чистильщики реестра" и "FPS boosters" - чаще вредят.
+- Держи 15-20% свободного места на C:.
+- Не отключай pagefile полностью.
+- Memory Integrity (HVCI) можно выключить в "Дополнительно" (риск безопасности,
+  но WSL/Docker работают). Это +3-10% в CPU-bound, не по умолчанию.
+- VBS/Hyper-V не отключай, если пользуешься Docker/WSL: используй безопасный режим 12.
+- Defender real-time в максимуме остаётся включён; отдельный пункт 11 его выключает.
+
+NVIDIA:
+- Вручную: NVIDIA App -> Low Latency Ultra, Power max, VSync off, High performance.
+- Автоматически: NVIDIA Profile Inspector + nvidia\GTA5-Majestic.nip.
+  NPI поддерживает -silentImport -mergeImport; положи его в tools\nvidiaProfileInspector.
+  Настройки сохраняются в профиле драйвера, после обновления драйвера проверь снова.
+
+
+6. GTA / MAJESTIC
+-----------------
+Инструмент ставит:
+- Windowed=0 (Fullscreen), VSync=0, AF=4;
+- остальное уже low: текстуры, тени, отражения, трава, вода, PostFX, плотность.
+
+Проверь в игре:
+- 1920x1080, 143 Гц, Fullscreen;
+- VSync Off, MSAA/FXAA/TXAA Off;
+- Advanced: Long Shadows off, High Detail Streaming off,
+  Extended Distance Scaling 0, Frame Scaling 1.0;
+- Population Density/Variety 0.
+
+Не ставь моды, gameconfig, "FPS configs" - античит и стабильность.
+Не закрывай Majestic Launcher во время игры: он убивает игру через job object.
+
+
+7. ФОН
+------
+Закрой перед игрой:
+- Edge/Chrome (много вкладок) - часто 1-3 ГБ RAM и GPU;
+- qBittorrent - диск/сеть;
+- Qwen Chat / Ollama / LM Studio - GPU/RAM;
+- Docker Desktop / WSL - если не нужны;
+- Overwolf/CurseForge, FACEIT, Xbox Game Bar;
+- Discord - если не нужен голос;
+- MSI Afterburner/RTSS - могут давать микрофризы (polling 1000 мс).
+
+Игровой буст (пункт 5) закрывает выбранное и поднимает GTA5.exe до High.
+
+
+8. ДИАГНОСТИКА
+--------------
+Пункт 7:
+- полная диагностика: железо, FPS из лога, настройки, ошибки, топ процессов;
+- замер 60 сек: CPU%, GPU%, VRAM, температура, FPS.
+Как читать:
+- GPU < 80% и CPU > 55% -> упор в CPU (main thread). Помогает PBO/CO, 5700X3D,
+  закрытие фона, fullscreen.
+- GPU > 90% -> упор в GPU. Помогает разрешение/настройки (у тебя уже low).
+- CPU/GPU оба высокие -> смешанный упор, смотри 1% low и температуры.
+- WHEA errors -> нестабильный разгон/RAM/БП, снижай.
+- CPU 95°C+ -> охлаждение, иначе троттлинг.
+
+
+9. ОЖИДАНИЯ ПО ЖЕЛЕЗУ (ПРИМЕРНО)
+--------------------------------
+| CPU                  | Город/толпа | Тихие места |
+|----------------------|-------------|-------------|
+| Ryzen 5 5600         | 40-100      | 80-140      |
+| Ryzen 7 5700X3D      | 60-140      | 110-180     |
+| Ryzen 7 7800X3D      | 90-180      | 150-250     |
+| Ryzen 7 9800X3D      | 110-220     | 180-300     |
+
+Цифры зависят от сервера, количества игроков, погоды, машины и сцены.
+300 в городе - редкость даже на 9800X3D.
+
+
+10. ЧТО НЕ ДЕЛАТЬ
+-----------------
+- Не отключай Defender полностью и не удаляй службы пачками.
+- Не ставь "300 FPS config" из интернета.
+- Не меняй GTA5.exe/gameconfig - античит.
+- Не гони RAM/CPU без теста стабильности.
+- Не верь батникам, которые обещают x4 на RP-сервере.
+
+
+11. ИТОГ
+--------
+Максимум, что даёт софт на твоём ПК: +5-20%, меньше фризов, стабильные 1% low.
+Максимум, что даёт железо: 5700X3D/5800X3D (+30-60%).
+300 FPS - это другая платформа, другой бюджет и другая игра (не Majestic).
+Целься в 120-141 FPS на своём 143 Гц мониторе.
