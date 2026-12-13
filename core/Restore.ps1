@@ -20,6 +20,7 @@ function Get-RestoreSummary {
         RegistryItems      = @($journal.Items).Count
         Services           = @($state.Services).Count
         DefenderExclusions = @($state.DefenderExclusions).Count
+        DebloatTasks       = @($state.DebloatTasks).Count
         GtaBackup          = $state.GtaOriginalBackup
         MajesticJsonBackup = $state.MajesticJsonBackup
         OriginalPower      = $state.OriginalPowerScheme
@@ -177,6 +178,29 @@ function Restore-GtaSettings {
     return [pscustomobject]@{ Ok = ($failed -eq 0); Failed = $failed }
 }
 
+function Restore-DebloatTasks {
+    $state = Get-State
+    $list = @($state.DebloatTasks)
+    if ($list.Count -eq 0) { return [pscustomobject]@{ Ok = $true; Failed = 0 } }
+
+    $failed = 0
+    foreach ($t in $list) {
+        try {
+            $task = Get-ScheduledTask -TaskPath $t.Path -TaskName $t.Name -ErrorAction SilentlyContinue
+            if (-not $task) { continue }
+            if ([string]$t.State -ne 'Disabled') {
+                Enable-ScheduledTask -TaskPath $t.Path -TaskName $t.Name -ErrorAction Stop | Out-Null
+                Write-Ok ('Задача включена: ' + $t.Path + $t.Name)
+            }
+        } catch {
+            $failed++
+            Write-Warn ('Не удалось включить задачу ' + $t.Path + $t.Name + ': ' + $_.Exception.Message)
+        }
+    }
+
+    return [pscustomobject]@{ Ok = ($failed -eq 0); Failed = $failed }
+}
+
 function Restore-MajesticJson {
     $state = Get-State
     if (-not $state.MajesticJsonBackup -or -not $state.MajesticJsonTarget) {
@@ -215,7 +239,7 @@ function Invoke-Restore {
     param([switch]$NoConfirm)
 
     $summary = Get-RestoreSummary
-    $total = $summary.RegistryItems + $summary.Services + $summary.DefenderExclusions
+    $total = $summary.RegistryItems + $summary.Services + $summary.DefenderExclusions + $summary.DebloatTasks
     if ($summary.GtaBackup) { $total++ }
     if ($summary.MajesticJsonBackup) { $total++ }
     if ($summary.OriginalPower) { $total++ }
@@ -233,6 +257,7 @@ function Invoke-Restore {
     Write-Host ('  Изменений реестра : ' + $summary.RegistryItems)
     Write-Host ('  Служб             : ' + $summary.Services)
     Write-Host ('  Исключений Defender: ' + $summary.DefenderExclusions)
+    Write-Host ('  Задач телеметрии  : ' + $summary.DebloatTasks)
     Write-Host ('  Настройки GTA     : ' + $(if ($summary.GtaBackup) { 'да' } else { 'нет' }))
     Write-Host ('  majestic.json     : ' + $(if ($summary.MajesticJsonBackup) { 'да' } else { 'нет' }))
     Write-Host ('  Схема питания     : ' + $(if ($summary.OriginalPower) { 'да' } else { 'нет' }))
@@ -270,6 +295,10 @@ function Invoke-Restore {
 
     Write-Step 'Службы'
     $r = Restore-Services
+    if (-not $r.Ok) { $failed += $r.Failed }
+
+    Write-Step 'Задачи телеметрии'
+    $r = Restore-DebloatTasks
     if (-not $r.Ok) { $failed += $r.Failed }
 
     Write-Step 'Defender'

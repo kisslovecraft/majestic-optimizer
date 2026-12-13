@@ -104,6 +104,14 @@ NVIDIA App -> Graphics -> GTA V -> Driver Settings.
 - Если пользуешься Docker/WSL - сессия (1) или безопасный режим (12), не 13.
 - Defender real-time в максимуме остаётся включён; отдельный пункт 11 его выключает.
 
+WINDOWS DEBLOAT:
+- Отдельный WindowsDebloat.bat автоматически определяет Windows 10/11.
+- Отключает телеметрию, рекламу, Copilot/виджеты, Bing/Cortana, службы
+  DiagTrack/dmwappushservice/WerSvc/RetailDemo/Maps/Fax/RemoteRegistry/WMP
+  и задачи телеметрии. Опционально - WSearch/SysMain/Xbox.
+- Не трогает Defender, Windows Update, аудио, сеть, печать.
+- Откат: Restore.bat (общий журнал/состояние).
+
 NVIDIA:
 - Вручную: NVIDIA App -> Low Latency Ultra, Power max, VSync off, High performance.
 - Автоматически: NVIDIA Profile Inspector + nvidia\GTA5-Majestic.nip.

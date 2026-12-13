@@ -82,6 +82,21 @@
 
 ---
 
+## Windows Debloat (отдельный батник)
+
+Рядом лежит **`WindowsDebloat.bat`** — отдельный one-click для Windows 10/11:
+
+- автоматически определяет Windows 10 или 11;
+- отключает телеметрию, рекламные ID, предложения, Copilot/виджеты, Bing/Cortana;
+- отключает службы DiagTrack, dmwappushservice, WerSvc, RetailDemo, Maps, Fax, RemoteRegistry, WMP;
+- отключает задачи телеметрии;
+- по желанию (вопрос в конце) — Windows Search, SysMain и Xbox-службы.
+
+**Не трогает:** Defender, Windows Update, аудио, сеть, печать и критические службы.
+**Откат:** `Restore.bat` — он видит те же журналы/состояние, что и основной инструмент.
+
+---
+
 ## Что делает инструмент
 
 | Что | Эффект | Откат |
@@ -272,6 +287,7 @@ NPI — сторонний инструмент, в ZIP не входит. Ск�
 ```
 Start.bat                  запуск (UAC)
 Restore.bat                полный откат
+WindowsDebloat.bat         отдельный debloat Windows 10/11
 LICENSE                    MIT
 core/Common.ps1            логи, журнал реестра, состояние
 core/Detect.ps1            железо, пути Majestic/GTA, FPS из логов
@@ -282,6 +298,7 @@ core/Boost.ps1             фоновые процессы + вотчер при
 core/Restore.ps1           восстановление
 core/Pack.ps1              сборка ZIP
 core/Nvidia.ps1            NVIDIA Profile Inspector (опционально)
+core/WindowsDebloat.ps1    телеметрия/службы Windows
 core/Main.ps1              меню
 nvidia/GTA5-Majestic.nip   профиль NVIDIA для GTA5
 nvidia/GTA5-Default.nip    откат профиля NVIDIA

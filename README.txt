@@ -15,6 +15,16 @@
 7. Проверь FPS: "7. Диагностика" -> "2. Замер 60 секунд".
 8. После игры: "9. ВЕРНУТЬ КАК БЫЛО" или Restore.bat. Без reboot.
 
+ОТДЕЛЬНЫЙ WINDOWS DEBLOAT
+------------------------
+Рядом лежит WindowsDebloat.bat - отдельный one-click для Windows 10/11.
+Сам определяет версию, отключает телеметрию, рекламу, Copilot/виджеты,
+Bing/Cortana, службы DiagTrack/dmwappushservice/WerSvc/RetailDemo/Maps/Fax/
+RemoteRegistry/WMP и задачи телеметрии.
+По желанию - Windows Search, SysMain, Xbox-службы.
+НЕ трогает Defender, Windows Update, аудио, сеть, печать.
+Откат: Restore.bat.
+
 СЕССИЯ vs МАКСИМУМ vs БЕЗОПАСНЫЙ
 --------------------------------
 1 (Enter) - игровая сессия: всё, что можно без reboot. Службы, визуальные эффекты,
@@ -97,5 +107,5 @@ VBS/Hyper-V, NVIDIA-профиль (если NPI) и settings.xml.
 
 ФАЙЛЫ
 -----
-Start.bat, Restore.bat, core\*.ps1, nvidia\*.nip, nvidia\README.txt,
-docs\FPS_GUIDE.txt, data\ (создаётся: backups/logs).
+Start.bat, Restore.bat, WindowsDebloat.bat, core\*.ps1, nvidia\*.nip,
+nvidia\README.txt, docs\FPS_GUIDE.txt, data\ (создаётся: backups/logs).

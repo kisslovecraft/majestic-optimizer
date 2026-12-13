@@ -318,6 +318,7 @@ function Get-State {
         SessionStarted = $null
         MajesticJsonBackup = $null
         MajesticJsonTarget = $null
+        DebloatTasks = @()
     }
 
     if (-not $script:StatePath -or -not (Test-Path -LiteralPath $script:StatePath)) {
@@ -335,6 +336,7 @@ function Get-State {
         }
         if (-not $state.Services)           { $state.Services = @() }
         if (-not $state.DefenderExclusions) { $state.DefenderExclusions = @() }
+        if (-not $state.DebloatTasks)       { $state.DebloatTasks = @() }
         return $state
     } catch {
         return $default

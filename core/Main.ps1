@@ -577,7 +577,7 @@ while ($true) {
         '8' { Show-AdvancedMenu }
         '9' {
             $summary = Get-RestoreSummary
-            $total = $summary.RegistryItems + $summary.Services + $summary.DefenderExclusions
+            $total = $summary.RegistryItems + $summary.Services + $summary.DefenderExclusions + $summary.DebloatTasks
             if ($summary.VbsChanged) { $total++ }
             if ($summary.DefenderChanged) { $total++ }
             if ($summary.NvidiaChanged) { $total++ }

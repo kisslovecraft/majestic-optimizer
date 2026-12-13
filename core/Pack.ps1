@@ -17,7 +17,7 @@ function New-PortableZip {
         New-Item -ItemType Directory -Path (Join-Path $stage 'docs') -Force | Out-Null
         New-Item -ItemType Directory -Path (Join-Path $stage 'nvidia') -Force | Out-Null
 
-        foreach ($file in @('Start.bat', 'Restore.bat', 'README.md', 'README.txt', 'VERSION.txt', 'LICENSE')) {
+        foreach ($file in @('Start.bat', 'Restore.bat', 'WindowsDebloat.bat', 'README.md', 'README.txt', 'VERSION.txt', 'LICENSE')) {
             $src = Join-Path $script:RootDir $file
             if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $stage -Force }
         }
