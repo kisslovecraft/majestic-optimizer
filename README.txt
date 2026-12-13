@@ -53,6 +53,16 @@ Majestic - тяжёлый RP-сервер, он упирается в один �
 Дополнительно: HAGS on, VBS/Hyper-V/Memory Integrity/Credential Guard off.
 После reboot WSL/Docker/Android не работают до Restore.bat + reboot.
 
+MAJESTIC REDUCE (4 -> 6)
+------------------------
+Безопасный reduce без изменения разрешения, герцовки, оконного режима и VSync:
+- AF=0;
+- replay-буфер меньше (экономия ~200 МБ RAM);
+- majestic.json: heapSize=2048, Discord RPC off, textureBudgetPatch=true;
+- все графические эффекты в settings.xml в минимум, кроме ScreenWidth/Height,
+  RefreshRate, Windowed, VSync - их не трогает.
+Это не visualsettings/timecycle. Настоящий визуальный reduce - OpenIV и риск античита.
+
 ЧЕГО НЕ ДЕЛАЕТ
 --------------
 - Не меняет GTA5.exe, архивы игры и majestic-client.dll.

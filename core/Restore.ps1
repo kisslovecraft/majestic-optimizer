@@ -21,6 +21,7 @@ function Get-RestoreSummary {
         Services           = @($state.Services).Count
         DefenderExclusions = @($state.DefenderExclusions).Count
         GtaBackup          = $state.GtaOriginalBackup
+        MajesticJsonBackup = $state.MajesticJsonBackup
         OriginalPower      = $state.OriginalPowerScheme
         CreatedPower       = $state.CreatedPowerScheme
         VbsChanged         = ($null -ne $state.BcdHypervisorLaunchType -or [bool]$state.BcdHypervisorWasPresent)
@@ -176,6 +177,29 @@ function Restore-GtaSettings {
     return [pscustomobject]@{ Ok = ($failed -eq 0); Failed = $failed }
 }
 
+function Restore-MajesticJson {
+    $state = Get-State
+    if (-not $state.MajesticJsonBackup -or -not $state.MajesticJsonTarget) {
+        return [pscustomobject]@{ Ok = $true; Failed = 0 }
+    }
+
+    try {
+        if (-not (Test-Path -LiteralPath $state.MajesticJsonBackup)) {
+            throw ('нет файла ' + $state.MajesticJsonBackup)
+        }
+        $parent = Split-Path -Parent $state.MajesticJsonTarget
+        if (-not (Test-Path -LiteralPath $parent)) {
+            New-Item -ItemType Directory -Path $parent -Force | Out-Null
+        }
+        Copy-Item -LiteralPath $state.MajesticJsonBackup -Destination $state.MajesticJsonTarget -Force -ErrorAction Stop
+        Write-Ok ('majestic.json восстановлен: ' + $state.MajesticJsonTarget)
+        return [pscustomobject]@{ Ok = $true; Failed = 0 }
+    } catch {
+        Write-Warn ('Не удалось восстановить majestic.json: ' + $_.Exception.Message)
+        return [pscustomobject]@{ Ok = $false; Failed = 1 }
+    }
+}
+
 function Stop-BoostFromRestore {
     $pidPath = Join-Path $script:DataRoot 'boost.pid'
     if (-not (Test-Path -LiteralPath $pidPath)) { return }
@@ -193,6 +217,7 @@ function Invoke-Restore {
     $summary = Get-RestoreSummary
     $total = $summary.RegistryItems + $summary.Services + $summary.DefenderExclusions
     if ($summary.GtaBackup) { $total++ }
+    if ($summary.MajesticJsonBackup) { $total++ }
     if ($summary.OriginalPower) { $total++ }
     if ($summary.VbsChanged) { $total++ }
     if ($summary.DefenderChanged) { $total++ }
@@ -209,6 +234,7 @@ function Invoke-Restore {
     Write-Host ('  Служб             : ' + $summary.Services)
     Write-Host ('  Исключений Defender: ' + $summary.DefenderExclusions)
     Write-Host ('  Настройки GTA     : ' + $(if ($summary.GtaBackup) { 'да' } else { 'нет' }))
+    Write-Host ('  majestic.json     : ' + $(if ($summary.MajesticJsonBackup) { 'да' } else { 'нет' }))
     Write-Host ('  Схема питания     : ' + $(if ($summary.OriginalPower) { 'да' } else { 'нет' }))
     Write-Host ('  VBS / Hyper-V     : ' + $(if ($summary.VbsChanged) { 'да' } else { 'нет' }))
     Write-Host ('  Defender real-time: ' + $(if ($summary.DefenderChanged) { 'да' } else { 'нет' }))
@@ -272,6 +298,10 @@ function Invoke-Restore {
         $gtaSkipped = $true
         $failed++
     }
+
+    Write-Step 'majestic.json'
+    $r = Restore-MajesticJson
+    if (-not $r.Ok) { $failed += $r.Failed }
 
     Write-Host ''
     if ($failed -eq 0) {

@@ -46,12 +46,26 @@
 Пункт **1** и просто **Enter** включают временный максимум:
 
 - питание, Game DVR, MMCSS, приоритеты, сеть, Defender-исключения;
-- fullscreen-флаг и настройки GTA (полный экран, VSync off, AF4);
+- fullscreen-флаг и настройки GTA;
 - агрессивные службы, визуальные эффекты, фон/виджеты/Game Bar, Power Throttling, глобальный FSO-off;
-- NVIDIA-профиль, если найден NPI.
+- NVIDIA-профиль, если найден NPI;
+- **Majestic Reduce**: AF=0, уменьшенный replay-буфер, heapSize 2048, Discord RPC off.
 
 **Не трогает:** HAGS, VBS/Hyper-V, Memory Integrity. Поэтому **reboot не нужен**, Docker/WSL не ломаются.
 После игры пункт **9** возвращает всё без перезагрузки (часть визуальных эффектов — после перезахода).
+
+---
+
+## Majestic Reduce (пункт 4 → 6)
+
+Отдельный безопасный «редукс» без изменения разрешения, герцовки, оконного режима и VSync:
+
+- AF=0;
+- replay-буфер меньше (экономия ~200 МБ RAM и меньше фоновой работы);
+- `majestic.json`: `heapSize=2048`, `discordRichPresence=false`, `textureBudgetPatch=true`;
+- все графические эффекты в `settings.xml` — в минимум, **кроме** `ScreenWidth`, `ScreenHeight`, `RefreshRate`, `Windowed`, `VSync` (их не трогает).
+
+Это **не** замена `visualsettings.dat`/`timecycle`. Настоящий визуальный reduce (туман, тени, дальность) — это правка файлов игры через OpenIV, риск античита и конфликтов с серверными ассетами. В инструмент такое не входит.
 
 ---
 
@@ -82,6 +96,7 @@
 | **Defender exclusions** для папок игры и кэша | Быстрее загрузка 100 ГБ кэша, меньше микрофризов | `Restore` |
 | **HAGS** (аппаратное планирование GPU) | Может улучшить frame pacing; нужна перезагрузка | `Restore` + reboot |
 | **GTA settings**: `Windowed=0` (fullscreen), `VSync=0`, AF=4, остальное low | +5–10% против borderless, ниже input lag | `Restore` |
+| **Majestic Reduce** (AF0, replay-буфер, heapSize 2048) | Чуть меньше нагрузки/RAM и скриптовых пауз; разрешение/герцовка/режим не меняются | `Restore` |
 | **Агрессивные службы** (DiagTrack, WSearch, SysMain, Spooler, Xbox, WerSvc и др.) | Меньше фоновой нагрузки; ломает поиск/печать/геймпад | `Restore` |
 | **Визуальные эффекты / фон / виджеты / Game Bar** off | Чуть меньше DWM/CPU/фоновой работы | `Restore` |
 | **Power Throttling off** | Windows не тормозит игровые потоки | `Restore` |
@@ -296,6 +311,9 @@ data/                      создаётся при запуске: backups, lo
 
 **NPI обязателен?**  
 Нет. Без него NVIDIA-настройки выставляются вручную в NVIDIA App. С NPI они применяются автоматически из `.nip`.
+
+**Где настоящий visual reduce (туман/тени/дальность)?**  
+Это правка `visualsettings.dat` / `timecycle` / `gameconfig.xml` через OpenIV. Инструмент этого не делает: риск античита, крашей и конфликтов с серверными ассетами. Безопасный reduce — `4. GTA V / Majestic` → `6. Majestic Reduce`.
 
 **Можно на ноутбуке?**  
 Да, но инструмент ставит минимальную частоту CPU 5% на ноутбуках и предупреждает о нагреве.

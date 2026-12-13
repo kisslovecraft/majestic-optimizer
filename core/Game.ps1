@@ -77,6 +77,31 @@ function Backup-GtaSettings {
     return $dir
 }
 
+function Backup-MajesticJson {
+    param($GameInfo)
+
+    if (-not $GameInfo -or -not $GameInfo.MultiplayerDir) { return $null }
+    $src = Join-Path $GameInfo.MultiplayerDir 'majestic.json'
+    if (-not (Test-Path -LiteralPath $src)) { return $null }
+
+    $state = Get-State
+    if ($state.MajesticJsonBackup -and (Test-Path -LiteralPath $state.MajesticJsonBackup)) {
+        return $state.MajesticJsonBackup
+    }
+
+    $dir = Join-Path $script:BackupDir 'majestic-json'
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $dest = Join-Path $dir ('majestic.json.' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    Copy-Item -LiteralPath $src -Destination $dest -Force
+
+    $state.MajesticJsonBackup = $dest
+    $state.MajesticJsonTarget = $src
+    Save-State $state
+
+    Write-Info ('Резервная копия majestic.json: ' + $dest)
+    return $dest
+}
+
 function Update-GtaSettingsFile {
     param(
         [Parameter(Mandatory = $true)][string]$Path,
@@ -206,6 +231,108 @@ function Invoke-GameTweaks {
 
     Write-Warn 'Если игра перестанет запускаться в полноэкранном режиме - Restore.bat вернёт настройки.'
     Write-Info 'Остальные настройки уже стоят на минимуме: чудесного x4 от батника не будет.'
+    return $true
+}
+
+function Invoke-ReduceTweaks {
+    param($GameInfo)
+
+    Write-Step 'Majestic Reduce (без изменения разрешения)'
+
+    if (-not $GameInfo) {
+        Write-Warn 'Игра не найдена. Пропуск.'
+        return $false
+    }
+
+    if (Test-GameRunning) {
+        Write-Err 'GTA V запущена. Закрой игру и повтори.'
+        return $false
+    }
+
+    $files = @($GameInfo.SettingsFiles |
+        Where-Object { $_ -and (Test-Path -LiteralPath $_) -and ($_ -notmatch 'GTAV Enhanced') } |
+        Select-Object -Unique)
+
+    if ($files.Count -eq 0) {
+        Write-Warn 'settings.xml не найден.'
+        return $false
+    }
+
+    Backup-GtaSettings -GameInfo $GameInfo | Out-Null
+
+    $changes = @(
+        @{ XPath = '//graphics/AnisotropicFiltering';           Value = '0' },
+        @{ XPath = '//graphics/Tessellation';                   Value = '0' },
+        @{ XPath = '//graphics/ShadowQuality';                  Value = '0' },
+        @{ XPath = '//graphics/ReflectionQuality';              Value = '0' },
+        @{ XPath = '//graphics/ReflectionMSAA';                 Value = '0' },
+        @{ XPath = '//graphics/SSAO';                           Value = '0' },
+        @{ XPath = '//graphics/MSAA';                           Value = '0' },
+        @{ XPath = '//graphics/MSAAFragments';                  Value = '0' },
+        @{ XPath = '//graphics/MSAAQuality';                    Value = '0' },
+        @{ XPath = '//graphics/TextureQuality';                 Value = '0' },
+        @{ XPath = '//graphics/ParticleQuality';                Value = '0' },
+        @{ XPath = '//graphics/WaterQuality';                   Value = '0' },
+        @{ XPath = '//graphics/GrassQuality';                   Value = '0' },
+        @{ XPath = '//graphics/ShaderQuality';                  Value = '0' },
+        @{ XPath = '//graphics/PostFX';                         Value = '0' },
+        @{ XPath = '//graphics/CityDensity';                    Value = '0.000000' },
+        @{ XPath = '//graphics/PedVarietyMultiplier';           Value = '0.000000' },
+        @{ XPath = '//graphics/VehicleVarietyMultiplier';       Value = '0.000000' },
+        @{ XPath = '//graphics/LodScale';                       Value = '0.000000' },
+        @{ XPath = '//graphics/MaxLodScale';                    Value = '0.000000' },
+        @{ XPath = '//graphics/DoF';                            Value = 'false' },
+        @{ XPath = '//graphics/MotionBlurStrength';             Value = '0.000000' },
+        @{ XPath = '//graphics/FXAA_Enabled';                   Value = 'false' },
+        @{ XPath = '//graphics/TXAA_Enabled';                   Value = 'false' },
+        @{ XPath = '//graphics/HdStreamingInFlight';            Value = 'false' },
+        @{ XPath = '//graphics/DX_Version';                     Value = '0' },
+        @{ XPath = '//graphics/Shadow_SoftShadows';             Value = '0' },
+        @{ XPath = '//graphics/UltraShadows_Enabled';           Value = 'false' },
+        @{ XPath = '//graphics/Shadow_ParticleShadows';         Value = 'false' },
+        @{ XPath = '//graphics/Shadow_LongShadows';             Value = 'false' },
+        @{ XPath = '//graphics/Lighting_FogVolumes';            Value = 'false' },
+        @{ XPath = '//graphics/Shader_SSA';                     Value = 'false' },
+        @{ XPath = '//graphics/Reflection_MipBlur';             Value = 'false' },
+        @{ XPath = '//system/numBytesPerReplayBlock';           Value = '4500000' },
+        @{ XPath = '//system/numReplayBlocks';                  Value = '15' },
+        @{ XPath = '//system/maxSizeOfStreamingReplay';         Value = '512' }
+    )
+
+    $changed = 0
+    foreach ($file in $files) {
+        $result = Update-GtaSettingsFile -Path $file -Changes $changes
+        if ($result -and $result.Applied.Count -gt 0) {
+            $changed += $result.Applied.Count
+            foreach ($a in $result.Applied) {
+                Write-Info ('  ' + $a.Path + ': ' + $a.Old + ' -> ' + $a.New)
+            }
+        }
+    }
+
+    if ($changed -gt 0) {
+        Write-Ok ('Reduce: AF=0, replay-буфер уменьшен. Изменено параметров: ' + $changed)
+    } else {
+        Write-Info 'Reduce-параметры уже стояли.'
+    }
+
+    $jsonPath = if ($GameInfo.MultiplayerDir) { Join-Path $GameInfo.MultiplayerDir 'majestic.json' } else { $null }
+    if ($jsonPath -and (Test-Path -LiteralPath $jsonPath)) {
+        Backup-MajesticJson -GameInfo $GameInfo | Out-Null
+        try {
+            $json = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            $json | Add-Member -NotePropertyName 'heapSize' -NotePropertyValue 2048 -Force
+            $json | Add-Member -NotePropertyName 'discordRichPresence' -NotePropertyValue $false -Force
+            $json | Add-Member -NotePropertyName 'textureBudgetPatch' -NotePropertyValue $true -Force
+            $json | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $jsonPath -Encoding UTF8
+            Write-Ok 'majestic.json: heapSize=2048, Discord RPC off, textureBudgetPatch=true.'
+        } catch {
+            Write-Warn ('Не удалось обновить majestic.json: ' + $_.Exception.Message)
+        }
+    }
+
+    Write-Info 'Разрешение, герцовка и оконный режим не изменялись.'
+    Write-Warn 'Это безопасный reduce без файлов игры. Настоящий visual reduce (visualsettings/timecycle) требует OpenIV и несёт риск античита.'
     return $true
 }
 

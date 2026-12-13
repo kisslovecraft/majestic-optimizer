@@ -110,6 +110,7 @@ function Show-SessionOptimization {
     Write-Host 'Всё, что можно применить без перезагрузки: питание, Game DVR, MMCSS, сеть,'
     Write-Host 'Defender-исключения, fullscreen-флаг, агрессивные службы, визуальные эффекты,'
     Write-Host 'фон, Power Throttling, глобальный FSO-off, настройки GTA и NVIDIA-профиль (если NPI).'
+    Write-Host 'GTA: fullscreen + Majestic Reduce (AF0, replay-буфер, heapSize) без изменения разрешения.'
     Write-Host ''
     Write-Host 'HAGS, VBS/Hyper-V и Memory Integrity НЕ трогаются: перезагрузка не нужна.' -ForegroundColor Green
     Write-Warn 'После игры нажми "9. ВЕРНУТЬ КАК БЫЛО" или запусти Restore.bat - всё вернётся без reboot.'
@@ -127,6 +128,7 @@ function Show-SessionOptimization {
 
     $result = Invoke-SessionTweaks -GameInfo $script:GameInfo
     Invoke-GameTweaks -GameInfo $script:GameInfo | Out-Null
+    Invoke-ReduceTweaks -GameInfo $script:GameInfo | Out-Null
 
     if (Get-NpiPath) {
         if (Confirm-Action 'Найден NVIDIA Profile Inspector. Применить NVIDIA-профиль GTA5?' -DefaultYes) {
@@ -164,6 +166,7 @@ function Show-MaximumOptimization {
     Write-Host 'Будет применено ВСЁ: питание, Game DVR, MMCSS, приоритеты, сеть, Defender-исключения,'
     Write-Host 'fullscreen-флаг, HAGS, настройки GTA, агрессивные службы, визуальные эффекты,'
     Write-Host 'фоновые приложения, Power Throttling, глобальный FSO-off, VBS/Hyper-V/Memory Integrity off.'
+    Write-Host 'GTA: fullscreen + Majestic Reduce (AF0, replay-буфер, heapSize) без изменения разрешения.'
     Write-Host 'Если найден NVIDIA Profile Inspector - предложит применить NVIDIA-профиль GTA5.'
     Write-Host ''
     Write-Warn 'ПОСЛЕ ПЕРЕЗАГРУЗКИ WSL2, Docker Desktop, Windows Sandbox и Android-подсистема НЕ БУДУТ работать.'
@@ -187,6 +190,7 @@ function Show-MaximumOptimization {
 
     $result = Invoke-MaximumTweaks -GameInfo $script:GameInfo
     Invoke-GameTweaks -GameInfo $script:GameInfo | Out-Null
+    Invoke-ReduceTweaks -GameInfo $script:GameInfo | Out-Null
 
     if (Get-NpiPath) {
         if (Confirm-Action 'Найден NVIDIA Profile Inspector. Применить NVIDIA-профиль GTA5?' -DefaultYes) {
@@ -367,6 +371,7 @@ function Show-GameSubMenu {
         Write-Host '  3. Удалить старые кэши серверов (>30 дней)'
         Write-Host '  4. Показать пути, версии и размер кэша'
         Write-Host '  5. Указать путь к GTA V вручную'
+        Write-Host '  6. Majestic Reduce (AF0, replay, heap; без разрешения)' -ForegroundColor Green
         Write-Host '  0. Назад'
         Write-Host ''
         $choice = Read-Host 'Выбор'
@@ -380,6 +385,7 @@ function Show-GameSubMenu {
                 Update-CachedInfo
                 Pause-Menu
             }
+            '6' { Invoke-ReduceTweaks -GameInfo $script:GameInfo; Pause-Menu }
             '0' { return }
             default { }
         }
@@ -575,7 +581,8 @@ while ($true) {
             if ($summary.VbsChanged) { $total++ }
             if ($summary.DefenderChanged) { $total++ }
             if ($summary.NvidiaChanged) { $total++ }
-            if ($total -eq 0 -and -not $summary.GtaBackup -and -not $summary.OriginalPower) {
+            if ($summary.MajesticJsonBackup) { $total++ }
+            if ($total -eq 0 -and -not $summary.GtaBackup -and -not $summary.MajesticJsonBackup -and -not $summary.OriginalPower) {
                 Write-Info 'Нечего восстанавливать.'
                 Pause-Menu
             } elseif (Confirm-Action 'Восстановить все изменения?') {

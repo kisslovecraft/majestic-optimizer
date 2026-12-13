@@ -316,6 +316,8 @@ function Get-State {
         NvidiaBackupPath = $null
         SessionActive = $false
         SessionStarted = $null
+        MajesticJsonBackup = $null
+        MajesticJsonTarget = $null
     }
 
     if (-not $script:StatePath -or -not (Test-Path -LiteralPath $script:StatePath)) {

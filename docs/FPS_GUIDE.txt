@@ -124,6 +124,13 @@ NVIDIA:
   Extended Distance Scaling 0, Frame Scaling 1.0;
 - Population Density/Variety 0.
 
+MAJESTIC REDUCE (4 -> 6):
+- Безопасный reduce без изменения разрешения/герцовки/оконного режима/VSync.
+- AF=0, replay-буфер меньше, majestic.json: heapSize=2048, Discord RPC off.
+- Все графические эффекты в settings.xml в минимум, кроме video-разрешения/режима.
+- Это не visualsettings/timecycle. Настоящий визуальный reduce - OpenIV,
+  visualsettings.dat/timecycle/gameconfig, риск античита и конфликтов с сервером.
+
 Не ставь моды, gameconfig, "FPS configs" - античит и стабильность.
 Не закрывай Majestic Launcher во время игры: он убивает игру через job object.
 
