@@ -113,8 +113,13 @@ function Invoke-NpiImport {
     }
 
     if ($Kind -eq 'Max') {
-        Backup-NpiProfiles -NpiPath $npi | Out-Null
+        $stateBefore = Get-State
+        if (-not $stateBefore.NvidiaProfileApplied -and (-not $stateBefore.NvidiaBackupPath -or -not (Test-Path -LiteralPath $stateBefore.NvidiaBackupPath))) {
+            Backup-NpiProfiles -NpiPath $npi | Out-Null
+        }
     }
+
+    Write-Info 'Применяю NVIDIA-профиль через NPI...'
 
     try {
         $argList = @('-silentImport', '-mergeImport', ('"' + $profile + '"'))
