@@ -1,10 +1,11 @@
 ﻿#requires -version 5.1
 # Windows Debloat - telemetry, ads and unnecessary services.
-# Restore: Restore.bat (uses the same backup journal/state).
+# Restore: WindowsDebloatRestore.bat (own data\debloat journal/state).
 
 param(
     [switch]$Aggressive,
-    [switch]$Restore
+    [switch]$Restore,
+    [switch]$Silent
 )
 
 $ErrorActionPreference = 'Continue'
@@ -23,8 +24,8 @@ if (-not (Test-Admin)) {
 }
 
 if ($Restore) {
-    Invoke-Restore -NoConfirm
-    Read-Host 'Нажми Enter, чтобы закрыть' | Out-Null
+    Invoke-Restore -NoConfirm -Silent:$Silent
+    if (-not $Silent) { Read-Host 'Нажми Enter, чтобы закрыть' | Out-Null }
     exit 0
 }
 

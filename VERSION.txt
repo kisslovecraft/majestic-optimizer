@@ -1,4 +1,4 @@
-﻿Majestic Optimizer 1.2.0
+﻿Majestic Optimizer 1.2.1
 Build: 2026-12-13
 Target: GTA 5 Legacy / Majestic RP (alt:V client / Majestic Launcher)
 Default: Game Session + Guardian + separate WindowsDebloat

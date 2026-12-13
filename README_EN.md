@@ -1,4 +1,4 @@
-﻿# Majestic Optimizer 1.2 (English quick guide)
+﻿# Majestic Optimizer 1.2.1 (English quick guide)
 
 Portable Windows 10/11 optimizer for **GTA 5 Legacy / Majestic RP**. The UI is Russian; this file explains the main modes.
 

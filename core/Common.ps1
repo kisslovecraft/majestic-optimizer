@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Continue'
 
 $script:ToolName    = 'Majestic Optimizer'
-$script:ToolVersion = '1.2.0'
+$script:ToolVersion = '1.2.1'
 $script:CoreDir     = $PSScriptRoot
 $script:RootDir     = Split-Path -Parent $PSScriptRoot
 $script:DataRoot    = $null

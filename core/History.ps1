@@ -49,8 +49,12 @@ function Show-GuardianHistory {
 
     $rows = @()
     foreach ($s in ($sessions | Sort-Object Ended -Descending | Select-Object -First 20)) {
+        $dateText = '?'
+        if ($s.Ended) {
+            try { $dateText = ([datetime]$s.Ended).ToString('dd.MM HH:mm') } catch { }
+        }
         $rows += [pscustomobject]@{
-            Date     = if ($s.Ended) { ([datetime]$s.Ended).ToString('dd.MM HH:mm') } else { '?' }
+            Date     = $dateText
             Server   = $s.Server
             Minutes  = $s.DurationMin
             FPS      = if ($s.FpsMin -ne $null) { ('' + $s.FpsMin + '-' + $s.FpsMax) } else { 'н/д' }
@@ -68,8 +72,12 @@ function Show-GuardianHistory {
 
     $totalMin = [math]::Round((($sessions | Measure-Object -Property DurationMin -Sum).Sum), 0)
     if ($totalMin -gt 0) {
-        $hours = [math]::Round($totalMin / 60, 1)
-        Write-Host ('Всего в игре: ' + $totalMin + ' мин (' + $hours + ' ч)') -ForegroundColor Gray
+        if ($totalMin -ge 60) {
+            $hours = [math]::Round($totalMin / 60, 1)
+            Write-Host ('Всего в игре: ' + $totalMin + ' мин (' + $hours + ' ч)') -ForegroundColor Gray
+        } else {
+            Write-Host ('Всего в игре: ' + $totalMin + ' мин') -ForegroundColor Gray
+        }
     }
 
     $servers = @($sessions | Where-Object { $_.Server } | Group-Object -Property Server)
@@ -121,7 +129,9 @@ function Get-ChangeReport {
     if (@($state.Services).Count -gt 0) {
         $lines.Add('--- SERVICES (' + @($state.Services).Count + ') ---')
         foreach ($s in @($state.Services)) {
-            $lines.Add(('{0}: original {1}/{2}' -f $s.Name, $s.StartMode, $s.State))
+            $currentSvc = Get-Service -Name $s.Name -ErrorAction SilentlyContinue
+            $nowText = if ($currentSvc) { [string]$currentSvc.Status } else { '(absent)' }
+            $lines.Add(('{0}: was {1}/{2}, now {3}' -f $s.Name, $s.StartMode, $s.State, $nowText))
         }
         $lines.Add('')
     }
@@ -129,7 +139,9 @@ function Get-ChangeReport {
     if (@($state.DebloatTasks).Count -gt 0) {
         $lines.Add('--- SCHEDULED TASKS (' + @($state.DebloatTasks).Count + ') ---')
         foreach ($t in @($state.DebloatTasks)) {
-            $lines.Add(($t.Path + $t.Name + ': original ' + $t.State))
+            $currentTask = Get-ScheduledTask -TaskName $t.Name -ErrorAction SilentlyContinue
+            $nowText = if ($currentTask) { [string]$currentTask.State } else { '(absent)' }
+            $lines.Add(($t.Path + $t.Name + ': was ' + $t.State + ', now ' + $nowText))
         }
         $lines.Add('')
     }
@@ -178,11 +190,15 @@ function New-DiagnosticZip {
         if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
         New-Item -ItemType Directory -Path $stage -Force | Out-Null
 
-        foreach ($dir in @($script:LogDir,
-                           (Join-Path (Get-GuardianDataDir) 'logs'),
-                           (Join-Path $script:RootDir 'data\debloat\logs'))) {
-            if (-not (Test-Path -LiteralPath $dir)) { continue }
-            $target = Join-Path $stage ([IO.Path]::GetFileName($dir))
+        $logSources = @(
+            @{ Dir = $script:LogDir; Name = 'main-logs' },
+            @{ Dir = (Join-Path (Get-GuardianDataDir) 'logs'); Name = 'guardian-logs' },
+            @{ Dir = (Join-Path $script:RootDir 'data\debloat\logs'); Name = 'debloat-logs' }
+        )
+        foreach ($source in $logSources) {
+            $dir = [string]$source.Dir
+            if (-not $dir -or -not (Test-Path -LiteralPath $dir)) { continue }
+            $target = Join-Path $stage ([string]$source.Name)
             New-Item -ItemType Directory -Path $target -Force | Out-Null
             Get-ChildItem -LiteralPath $dir -File -ErrorAction SilentlyContinue |
                 Sort-Object LastWriteTime -Descending | Select-Object -First 20 |
@@ -218,7 +234,7 @@ function New-DiagnosticZip {
         $zip = Join-Path $script:RootDir ('MajesticOptimizer-diagnostics-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.zip')
         Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force -ErrorAction Stop
         Write-Ok ('Диагностика собрана: ' + $zip)
-        Write-Info 'Личные backups и GTA settings в ZIP не входят.'
+        Write-Info 'В ZIP входят логи и локальные пути; бэкапы и GTA settings не входят.'
         return $zip
     } catch {
         Write-Err ('Не удалось собрать диагностику: ' + $_.Exception.Message)

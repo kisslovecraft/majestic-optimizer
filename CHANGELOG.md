@@ -1,5 +1,18 @@
 ﻿# Changelog
 
+## 1.2.1 - 2026-12-13
+
+Bug-fix patch after review:
+
+- Diagnostic ZIP now separates `main-logs`, `guardian-logs` and `debloat-logs`; same-named files no longer overwrite each other.
+- Cache Manager refuses to delete while GTA5 or Majestic Launcher is running and asks for extra confirmation before deleting the newest cache.
+- Selective GTA restore now also refuses to overwrite `settings.xml` while GTA5 is running.
+- `Uninstall.bat` closes GTA/launcher first, stops stray Guardian processes, reports incomplete restore, and runs the debloat restore hidden with `-Silent` (no hanging `Read-Host`).
+- `Uninstall.bat` will not delete `data` while any rollback state remains, so backups are not lost.
+- Guardian menu now reports whether the restore actually completed; stale Guardian processes are stopped before rollback.
+- Guardian session history ignores stale FPS from a previous game and tolerates malformed session dates.
+- Change report now shows current service/task state next to the original state; “last report” opens auto-tune/log-analysis/change reports too.
+
 ## 1.2.0 - 2026-12-13
 
 - **Guardian 2.0**:

@@ -301,10 +301,10 @@ function Show-AutoTune {
     $report = Join-Path $script:LogDir ('autotune-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.txt')
     $verdictText = @(
         'Smart Auto-Tune',
-        ('CPU avg/max: ' + $s.CpuAvg + '/' + $s.CpuMax),
-        ('GPU avg/max: ' + $s.GpuAvg + '/' + $s.GpuMax),
-        ('VRAM max: ' + $s.VramMax),
-        ('GPU temp max: ' + $s.TempMax),
+        ('CPU avg/max: ' + $(if ($null -ne $s.CpuAvg) { '' + $s.CpuAvg + '/' + $s.CpuMax } else { 'n/a' })),
+        ('GPU avg/max: ' + $(if ($null -ne $s.GpuAvg) { '' + $s.GpuAvg + '/' + $s.GpuMax } else { 'n/a' })),
+        ('VRAM max: ' + $(if ($null -ne $s.VramMax) { [string]$s.VramMax } else { 'n/a' })),
+        ('GPU temp max: ' + $(if ($null -ne $s.TempMax) { [string]$s.TempMax } else { 'n/a' })),
         ('FPS: ' + $(if ($s.Fps) { '' + $s.Fps.Min + '-' + $s.Fps.Max + ' avg ' + $s.Fps.Avg } else { 'n/a' }))
     ) + $verdict
     Set-Content -LiteralPath $report -Value ($verdictText -join [Environment]::NewLine) -Encoding UTF8
@@ -318,6 +318,17 @@ function Show-CacheManager {
     Write-Step 'Менеджер кэша Majestic'
     if (-not $GameInfo -or -not $GameInfo.CachePath -or -not (Test-Path -LiteralPath $GameInfo.CachePath)) {
         Write-Warn 'Папка кэша не найдена.'
+        Pause-Menu
+        return
+    }
+
+    if (Get-Process -Name 'GTA5' -ErrorAction SilentlyContinue) {
+        Write-Warn 'GTA V запущена. Закрой игру перед удалением кэша.'
+        Pause-Menu
+        return
+    }
+    if (Get-Process -Name 'Majestic Launcher' -ErrorAction SilentlyContinue) {
+        Write-Warn 'Majestic Launcher запущен. Закрой лаунчер перед удалением кэша.'
         Pause-Menu
         return
     }
@@ -360,6 +371,10 @@ function Show-CacheManager {
     Write-Host ''
     $total = ($selected | Measure-Object -Property Bytes -Sum).Sum
     Write-Warn ('Будет удалено: ' + (Format-Bytes $total) + '. При следующем входе на сервер ресурсы скачаются заново.')
+    if (@($selected | Where-Object { $_.Num -eq 1 }).Count -gt 0) {
+        Write-Warn 'Выбран самый свежий кэш — вероятно, текущий сервер.'
+        if (-not (Confirm-Action 'Точно удалить самый свежий кэш?')) { return }
+    }
     if (-not (Confirm-Action 'Удалить выбранные кэши?')) { return }
 
     $freed = [int64]0

@@ -440,7 +440,7 @@ function Show-DiagnosticsMenu {
         Write-Host '  4. Game-Ready Check (готов ли ПК к игре)'
         Write-Host '  5. Smart Auto-Tune (30 сек, вердикт CPU/GPU/VRAM)'
         Write-Host '  6. Собрать диагностический ZIP'
-        Write-Host '  7. Открыть последний отчёт'
+        Write-Host '  7. Открыть последний отчёт (диагностика/auto-tune/логи)'
         Write-Host '  0. Назад'
         Write-Host ''
         $choice = Read-Host 'Выбор'
@@ -456,7 +456,8 @@ function Show-DiagnosticsMenu {
                 Pause-Menu
             }
             '7' {
-                $latest = Get-ChildItem -LiteralPath $script:LogDir -Filter 'diagnostic-*.txt' -ErrorAction SilentlyContinue |
+                $latest = Get-ChildItem -LiteralPath $script:LogDir -File -ErrorAction SilentlyContinue |
+                    Where-Object { $_.Name -match '^(diagnostic|autotune|log-analysis|change-report)-' } |
                     Sort-Object LastWriteTime -Descending | Select-Object -First 1
                 if ($latest) {
                     Start-Process -FilePath 'notepad.exe' -ArgumentList ('"' + $latest.FullName + '"')

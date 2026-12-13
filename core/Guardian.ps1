@@ -67,6 +67,11 @@ function Invoke-GuardianRestore {
 
     $gameInfo = Get-GameInfo
     $fps = Get-LastFpsReport -LogPath $gameInfo.FpsLog
+    if ($fps -and $started) {
+        try {
+            if ((Get-Item -LiteralPath $gameInfo.FpsLog).LastWriteTime -lt $started) { $fps = $null }
+        } catch { }
+    }
 
     $server = ''
     try {

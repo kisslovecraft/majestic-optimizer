@@ -29,7 +29,7 @@ function Get-GuardianState {
 }
 
 function Invoke-GuardianChildRestore {
-    if (-not (Test-Path -LiteralPath $guardianScript)) { return }
+    if (-not (Test-Path -LiteralPath $guardianScript)) { return $true }
     try {
         Start-Process -FilePath 'powershell.exe' -ArgumentList @(
             '-NoProfile',
@@ -41,6 +41,7 @@ function Invoke-GuardianChildRestore {
     } catch {
         Write-Warn ('Не удалось запустить Guardian -Restore: ' + $_.Exception.Message)
     }
+    return (-not (Test-Path -LiteralPath (Join-Path $guardianData 'backups\state.json')))
 }
 
 function Install-Guardian {
@@ -73,17 +74,35 @@ function Install-Guardian {
     Write-Info 'Он сам применит сессию при запуске Majestic и вернёт всё после выхода из GTA5.'
 }
 
+function Stop-GuardianProcesses {
+    try {
+        $procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match '^powershell' -and $_.CommandLine -match 'Guardian\.ps1' })
+        foreach ($p in $procs) {
+            Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+    } catch { }
+}
+
 function Uninstall-Guardian {
     if (-not (Get-GuardianTask)) {
         Write-Info 'Автопилот не установлен.'
+        Stop-GuardianProcesses
+        if (Invoke-GuardianChildRestore) { Write-Ok 'Изменения возвращены.' }
+        else { Write-Warn 'Откат неполный: закрой GTA и запусти GuardianRestore.bat.' }
         return
     }
 
     try { Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue } catch { }
-    Invoke-GuardianChildRestore
+    Stop-GuardianProcesses
+    $restored = Invoke-GuardianChildRestore
     try {
         Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction Stop
-        Write-Ok 'Автопилот удалён, изменения возвращены.'
+        if ($restored) {
+            Write-Ok 'Автопилот удалён, изменения возвращены.'
+        } else {
+            Write-Warn 'Автопилот удалён, но откат неполный. Запусти GuardianRestore.bat после закрытия игры.'
+        }
     } catch {
         Write-Warn ('Не удалось удалить задачу: ' + $_.Exception.Message)
     }
@@ -104,7 +123,7 @@ function Show-GuardianStatus {
     }
 
     $procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -match 'Guardian\.ps1' })
+        Where-Object { $_.Name -match '^powershell' -and $_.CommandLine -match 'Guardian\.ps1' })
     Write-Host ('Процессов Guardian: ' + $procs.Count) -ForegroundColor Gray
 
     $state = Get-GuardianState
@@ -165,7 +184,11 @@ while ($true) {
     switch ($choice) {
         '1' { Install-Guardian; Pause-Menu }
         '2' { Uninstall-Guardian; Pause-Menu }
-        '3' { Invoke-GuardianChildRestore; Write-Ok 'Команда восстановления выполнена.'; Pause-Menu }
+        '3' {
+            if (Invoke-GuardianChildRestore) { Write-Ok 'Восстановление выполнено.' }
+            else { Write-Warn 'Откат неполный: закрой GTA и запусти GuardianRestore.bat.' }
+            Pause-Menu
+        }
         '4' { }
         '5' { Show-GuardianHistory }
         '6' { Set-GuardianMode; Pause-Menu }

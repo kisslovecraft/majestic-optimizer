@@ -143,6 +143,11 @@ function Restore-GtaSettings {
     $state = Get-State
     if (-not $state.GtaOriginalBackup) { return [pscustomobject]@{ Ok = $true; Failed = 0 } }
 
+    if (Get-Process -Name 'GTA5' -ErrorAction SilentlyContinue) {
+        Write-Warn 'GTA V запущена: настройки settings.xml сейчас не восстанавливаются.'
+        return [pscustomobject]@{ Ok = $false; Failed = 1 }
+    }
+
     $manifestPath = Join-Path $state.GtaOriginalBackup 'manifest.json'
     if (-not (Test-Path -LiteralPath $manifestPath)) {
         Write-Warn 'Резервная копия настроек GTA не найдена.'
@@ -286,7 +291,8 @@ function Invoke-Restore {
 
     $gameRunning = $false
     $gtaSkipped = $false
-    if (Get-Process -Name 'GTA5' -ErrorAction SilentlyContinue) {
+    $needsGtaRestore = [bool]$summary.GtaBackup
+    if ($needsGtaRestore -and (Get-Process -Name 'GTA5' -ErrorAction SilentlyContinue)) {
         $gameRunning = $true
         Write-Warn 'GTA V запущена. Настройки settings.xml не будут восстановлены, пока игра работает.'
         if (-not $Silent) {
@@ -329,14 +335,16 @@ function Invoke-Restore {
     Write-Step 'NVIDIA профиль'
     if (-not (Restore-NpiProfile)) { $failed++ }
 
-    if (-not $gameRunning) {
-        Write-Step 'Настройки GTA V'
-        $r = Restore-GtaSettings
-        if (-not $r.Ok) { $failed += $r.Failed }
-    } else {
-        Write-Warn 'Настройки GTA пропущены: игра запущена.'
-        $gtaSkipped = $true
-        $failed++
+    if ($needsGtaRestore) {
+        if (-not $gameRunning) {
+            Write-Step 'Настройки GTA V'
+            $r = Restore-GtaSettings
+            if (-not $r.Ok) { $failed += $r.Failed }
+        } else {
+            Write-Warn 'Настройки GTA пропущены: игра запущена.'
+            $gtaSkipped = $true
+            $failed++
+        }
     }
 
     Write-Step 'majestic.json'
