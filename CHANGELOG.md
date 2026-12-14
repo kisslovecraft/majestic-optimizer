@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## 1.2.5 - 2026-12-14
+
+- The Guardian tray icon turns red when the session apply or restore fails, and clears after a successful action.
+- Tray state still distinguishes watching (green), active session (yellow) and paused (gray).
+
 ## 1.2.4 - 2026-12-14
 
 - Guardian now shows a tray icon while the watcher is running: green (watching), yellow (game session active), gray (paused), red (error).

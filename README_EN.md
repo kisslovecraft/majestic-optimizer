@@ -1,8 +1,10 @@
-﻿# Majestic Optimizer 1.2.4 (English quick guide)
+﻿# Majestic Optimizer 1.2.5 (English quick guide)
 
 Portable Windows 10/11 optimizer for **GTA 5 Legacy / Majestic RP**. The UI is Russian; this file explains the main modes.
 
 > This is not a “300 FPS” miracle. Majestic is CPU-bound: server scripts, custom assets and 100+ players. Expect +5–25%, fewer stutters and better 1% lows.
+
+**1.2.5:** the Guardian tray icon turns red when applying or restoring a session fails, and returns to green/yellow/gray after a successful action.
 
 **1.2.4:** Guardian has a tray icon: green — watching, yellow — game session active, gray — paused, red — error. Right-click for menu, pause/resume, restore now and log. The icon exists only while Guardian is actually running.
 

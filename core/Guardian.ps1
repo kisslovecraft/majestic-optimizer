@@ -54,7 +54,9 @@ function Invoke-GuardianApply {
         }
 
         Write-Log 'Guardian: session applied'
+        $script:GuardianTrayError = ''
     } catch {
+        $script:GuardianTrayError = 'apply'
         Write-Log ('Guardian apply error: ' + $_.Exception.Message)
     }
 }
@@ -87,6 +89,7 @@ function Invoke-GuardianRestore {
         Write-Log 'Guardian: restoring session'
         Invoke-Restore -NoConfirm -Silent
         $restored = -not (Test-Path -LiteralPath $script:StatePath)
+        $script:GuardianTrayError = if ($restored) { '' } else { 'restore' }
         Write-Log ('Guardian: session restored (ok=' + $restored + ')')
 
         if ($started) {
@@ -111,6 +114,7 @@ function Invoke-GuardianRestore {
             }
         }
     } catch {
+        $script:GuardianTrayError = 'restore'
         Write-Log ('Guardian restore error: ' + $_.Exception.Message)
     }
 }
@@ -121,6 +125,7 @@ $script:GuardianTray = $null
 $script:GuardianTrayIcons = @{}
 $script:GuardianTrayAction = ''
 $script:GuardianTrayState = ''
+$script:GuardianTrayError = ''
 
 function Open-GuardianMenuWindow {
     try {
@@ -183,8 +188,8 @@ function Update-GuardianTrayState {
     if (-not $script:GuardianTray) { return }
     if (-not $Config) { $Config = Get-GuardianConfig }
 
-    $trayState = if ($script:armed) { 'session' } elseif ($Config.Paused) { 'paused' } else { 'idle' }
-    $key = $trayState + '|' + [string]([bool]$Config.Paused)
+    $trayState = if ($script:GuardianTrayError) { 'error' } elseif ($script:armed) { 'session' } elseif ($Config.Paused) { 'paused' } else { 'idle' }
+    $key = $trayState + '|' + [string]([bool]$Config.Paused) + '|' + [string]$script:GuardianTrayError
     if ($script:GuardianTrayState -eq $key) { return }
 
     Set-GuardianTrayVisual -Tray $script:GuardianTray -Icons $script:GuardianTrayIcons -State $trayState -Paused ([bool]$Config.Paused) -SessionActive ([bool]$script:armed)
