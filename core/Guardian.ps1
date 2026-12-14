@@ -17,6 +17,7 @@ $ErrorActionPreference = 'Continue'
 . (Join-Path $PSScriptRoot 'GuardianTray.ps1')
 
 $guardianData = Join-Path $script:RootDir 'data\guardian'
+$script:NpiAutoTried = $false
 Initialize-Environment -DataRoot $guardianData -Quiet
 
 if (-not (Test-Admin)) {
@@ -51,6 +52,16 @@ function Invoke-GuardianApply {
 
         if (Get-NpiPath) {
             Invoke-NpiImport -Kind Max | Out-Null
+        } elseif (-not $script:NpiAutoTried) {
+            $script:NpiAutoTried = $true
+            if (Test-NvidiaGpuPresent) {
+                Write-Log 'Guardian: NPI not found, installing automatically'
+                if (Install-AndApplyNpi) {
+                    Write-Log 'Guardian: NVIDIA profile applied'
+                } else {
+                    Write-Log 'Guardian: NVIDIA profile not applied (NPI unavailable)'
+                }
+            }
         }
 
         Write-Log 'Guardian: session applied'

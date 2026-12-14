@@ -7,6 +7,13 @@ if (-not (Get-Command Write-Log -ErrorAction SilentlyContinue)) {
     . (Join-Path $PSScriptRoot 'Common.ps1')
 }
 
+# Pinned official NPI release. The ZIP is downloaded only from GitHub and its
+# SHA256 is verified before anything is extracted or executed.
+$script:NpiReleaseVersion = '3.0.2.1'
+$script:NpiZipUrl         = 'https://github.com/Orbmu2k/nvidiaProfileInspector/releases/download/v3.0.2.1/nvidiaProfileInspector.zip'
+$script:NpiZipSha256      = '88DCF3514111E8DE630688467C03C36D8C2A8AD9EBC8073F27C069F82B75BB40'
+$script:NpiZipSize        = 433354
+
 function Get-NpiPath {
     $candidates = @(
         (Join-Path $script:RootDir 'tools\nvidiaProfileInspector\nvidiaProfileInspector.exe'),
@@ -38,6 +45,117 @@ function Get-NpiProfilePath {
     param([ValidateSet('Max', 'Default')][string]$Kind = 'Max')
     $name = if ($Kind -eq 'Default') { 'GTA5-Default.nip' } else { 'GTA5-Majestic.nip' }
     return (Join-Path $script:RootDir ('nvidia\' + $name))
+}
+
+function Test-NpiNetFramework {
+    # NVIDIA Profile Inspector 3.x requires .NET Framework 4.8 (release 528040+).
+    $release = Get-RegValue -Path 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -Name 'Release'
+    if (-not $release) { return $false }
+    try { return ([int]$release -ge 528040) } catch { return $false }
+}
+
+function Test-NvidiaGpuPresent {
+    try {
+        if (Get-Command Get-NvidiaInfo -ErrorAction SilentlyContinue) {
+            if (Get-NvidiaInfo) { return $true }
+        }
+    } catch { }
+    try {
+        $gpu = Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match 'NVIDIA' } |
+            Select-Object -First 1
+        if ($gpu) { return $true }
+    } catch { }
+    return $false
+}
+
+function Install-NpiAutomatically {
+    <#
+        Downloads the pinned official NVIDIA Profile Inspector release from
+        GitHub, verifies its SHA256, and installs it into
+        tools\nvidiaProfileInspector. No NPI binary is bundled with the tool.
+    #>
+    $existing = Get-NpiPath
+    if ($existing) { return $existing }
+
+    if (-not (Test-NvidiaGpuPresent)) {
+        Write-Warn 'NVIDIA GPU/драйвер не найден: профиль NVIDIA не нужен.'
+        return $null
+    }
+
+    if (-not (Test-NpiNetFramework)) {
+        Write-Warn 'Для NPI нужен .NET Framework 4.8. Установи его и повтори.'
+        Write-Info 'https://dotnet.microsoft.com/download/dotnet-framework/net48'
+        return $null
+    }
+
+    $tempDir = Join-Path ([IO.Path]::GetTempPath()) ('mo-npi-' + [guid]::NewGuid().ToString('N'))
+    $zip = Join-Path $tempDir 'nvidiaProfileInspector.zip'
+    $extractDir = Join-Path $tempDir 'extract'
+
+    try {
+        New-Item -ItemType Directory -Path $tempDir -Force -ErrorAction Stop | Out-Null
+        Write-Info ('Скачиваю NVIDIA Profile Inspector ' + $script:NpiReleaseVersion + ' с GitHub (~0,4 МБ)...')
+
+        $oldProgress = $ProgressPreference
+        $ProgressPreference = 'SilentlyContinue'
+        try {
+            try {
+                [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+            } catch { }
+            Invoke-WebRequest -Uri $script:NpiZipUrl -OutFile $zip -UseBasicParsing -TimeoutSec 180 -ErrorAction Stop
+        } finally {
+            $ProgressPreference = $oldProgress
+        }
+
+        if (-not (Test-Path -LiteralPath $zip)) { throw 'архив не скачался' }
+        $size = (Get-Item -LiteralPath $zip).Length
+        if ($size -ne $script:NpiZipSize) {
+            throw ('неверный размер архива: ' + $size + ' вместо ' + $script:NpiZipSize)
+        }
+
+        $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+        if ($hash -ne $script:NpiZipSha256) {
+            throw ('SHA256 не совпал: ' + $hash)
+        }
+
+        Expand-Archive -LiteralPath $zip -DestinationPath $extractDir -Force -ErrorAction Stop
+        $srcExe = Get-ChildItem -LiteralPath $extractDir -Recurse -Filter 'nvidiaProfileInspector.exe' -File -ErrorAction Stop |
+            Select-Object -First 1
+        if (-not $srcExe) { throw 'в архиве нет nvidiaProfileInspector.exe' }
+
+        $fileVersion = $srcExe.VersionInfo.FileVersion
+        if ($fileVersion -and ($fileVersion -notlike ($script:NpiReleaseVersion + '*'))) {
+            throw ('неожиданная версия NPI: ' + $fileVersion)
+        }
+
+        $target = Join-Path $script:RootDir 'tools\nvidiaProfileInspector'
+        New-Item -ItemType Directory -Path $target -Force -ErrorAction Stop | Out-Null
+        Get-ChildItem -LiteralPath $srcExe.DirectoryName -File -ErrorAction Stop |
+            Where-Object { $_.Extension -ne '.pdb' } |
+            ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $target -Force -ErrorAction Stop }
+
+        $exe = Join-Path $target 'nvidiaProfileInspector.exe'
+        if (-not (Test-Path -LiteralPath $exe)) { throw 'не удалось скопировать NPI' }
+        try { Unblock-File -LiteralPath $exe -ErrorAction SilentlyContinue } catch { }
+
+        Write-Ok ('NVIDIA Profile Inspector ' + $script:NpiReleaseVersion + ' установлен: ' + $target)
+        Write-Info 'SHA256 архива проверен. NPI взят с официального GitHub-релиза.'
+        return $exe
+    } catch {
+        Write-Warn ('Не удалось установить NPI автоматически: ' + $_.Exception.Message)
+        Write-Info 'Скачай вручную: https://github.com/Orbmu2k/nvidiaProfileInspector/releases'
+        Write-Info ('Распакуй в: ' + (Join-Path $script:RootDir 'tools\nvidiaProfileInspector'))
+        return $null
+    } finally {
+        Remove-Item -LiteralPath $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Install-AndApplyNpi {
+    $npi = Install-NpiAutomatically
+    if (-not $npi) { return $false }
+    return (Invoke-NpiImport -Kind Max)
 }
 
 function Invoke-NpiProcess {
@@ -98,11 +216,16 @@ function Invoke-NpiImport {
         [ValidateSet('Max', 'Default')][string]$Kind = 'Max'
     )
 
+    if (-not (Test-Admin)) {
+        Write-Warn 'NPI требует права администратора. Запусти Start.bat от администратора.'
+        return $false
+    }
+
     $npi = Get-NpiPath
     if (-not $npi) {
         Write-Warn 'NVIDIA Profile Inspector не найден.'
-        Write-Info 'Скачай: https://github.com/Orbmu2k/nvidiaProfileInspector/releases'
-        Write-Info 'Распакуй в: ' + (Join-Path $script:RootDir 'tools\nvidiaProfileInspector')
+        Write-Info 'Установи автоматически: Start.bat -> 8 -> 13 -> 1.'
+        Write-Info 'Или скачай: https://github.com/Orbmu2k/nvidiaProfileInspector/releases'
         return $false
     }
 
@@ -158,6 +281,10 @@ function Restore-NpiProfile {
 
     $npi = Get-NpiPath
     if (-not $npi) {
+        Write-Info 'NPI не найден: пробую скачать его для отката профиля...'
+        $npi = Install-NpiAutomatically
+    }
+    if (-not $npi) {
         Write-Warn 'NPI не найден: верни настройки NVIDIA вручную (NVIDIA App / Control Panel).'
         return $false
     }
@@ -191,23 +318,28 @@ function Show-NvidiaMenu {
         if ($npi) {
             Write-Host ('NPI: ' + $npi) -ForegroundColor Green
         } else {
-            Write-Host 'NPI: не найден' -ForegroundColor Yellow
-            Write-Host 'Скачай: https://github.com/Orbmu2k/nvidiaProfileInspector/releases' -ForegroundColor Gray
-            Write-Host ('Распакуй в: ' + (Join-Path $script:RootDir 'tools\nvidiaProfileInspector')) -ForegroundColor Gray
+            Write-Host 'NPI: не найден (пункт 1 скачает автоматически, ~0,4 МБ)' -ForegroundColor Yellow
+            Write-Host 'Вручную: https://github.com/Orbmu2k/nvidiaProfileInspector/releases' -ForegroundColor Gray
         }
         Write-Host ''
-        Write-Host '  1. Применить профиль GTA5 (Power max, Low Latency Ultra, VSync off)'
-        Write-Host '  2. Вернуть профиль GTA5 к дефолту'
-        Write-Host '  3. Открыть страницу загрузки NPI'
-        Write-Host '  4. Открыть папку NPI'
+        Write-Host '  1. Установить NPI автоматически (GitHub) и применить профиль'
+        Write-Host '  2. Применить профиль GTA5 (Power max, Low Latency Ultra, VSync off)'
+        Write-Host '  3. Вернуть профиль GTA5 к дефолту'
+        Write-Host '  4. Открыть страницу загрузки NPI'
+        Write-Host '  5. Открыть папку NPI'
         Write-Host '  0. Назад'
         Write-Host ''
         $choice = Read-Host 'Выбор'
         switch ($choice) {
-            '1' { Invoke-NpiImport -Kind Max; Pause-Menu }
-            '2' { Invoke-NpiImport -Kind Default; Pause-Menu }
-            '3' { Start-Process 'https://github.com/Orbmu2k/nvidiaProfileInspector/releases' }
-            '4' {
+            '1' {
+                $installed = Install-NpiAutomatically
+                if ($installed) { Invoke-NpiImport -Kind Max | Out-Null }
+                Pause-Menu
+            }
+            '2' { Invoke-NpiImport -Kind Max; Pause-Menu }
+            '3' { Invoke-NpiImport -Kind Default; Pause-Menu }
+            '4' { Start-Process 'https://github.com/Orbmu2k/nvidiaProfileInspector/releases' }
+            '5' {
                 if ($npi) { Start-Process explorer.exe -ArgumentList ('/select,"' + $npi + '"') }
                 else { Write-Warn 'NPI не найден.'; Pause-Menu }
             }

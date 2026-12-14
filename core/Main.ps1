@@ -131,7 +131,7 @@ function Show-SessionOptimization {
     Write-Host '=== ИГРОВАЯ СЕССИЯ (ВРЕМЕННО) ===' -ForegroundColor Cyan
     Write-Host 'Всё, что можно применить без перезагрузки: питание, Game DVR, MMCSS, сеть,'
     Write-Host 'Defender-исключения, fullscreen-флаг, агрессивные службы, визуальные эффекты,'
-    Write-Host 'фон, Power Throttling, глобальный FSO-off, настройки GTA и NVIDIA-профиль (если NPI).'
+    Write-Host 'фон, Power Throttling, глобальный FSO-off, настройки GTA и NVIDIA-профиль (NPI скачается сам).'
     Write-Host 'GTA: fullscreen + Majestic Reduce (AF0, replay-буфер, heapSize) без изменения разрешения.'
     Write-Host ''
     Write-Host 'HAGS, VBS/Hyper-V и Memory Integrity НЕ трогаются: перезагрузка не нужна.' -ForegroundColor Green
@@ -156,8 +156,12 @@ function Show-SessionOptimization {
         if (Confirm-Action 'Найден NVIDIA Profile Inspector. Применить NVIDIA-профиль GTA5?' -DefaultYes) {
             Invoke-NpiImport -Kind Max | Out-Null
         }
+    } elseif (Test-NvidiaGpuPresent) {
+        if (Confirm-Action 'NVIDIA-профиль не настроен. Скачать NPI с GitHub (~0,4 МБ) и применить профиль GTA5?' -DefaultYes) {
+            Install-AndApplyNpi | Out-Null
+        }
     } else {
-        Write-Info 'NPI не найден: NVIDIA-настройки не применены. Инструкция: nvidia\README.txt.'
+        Write-Info 'NVIDIA GPU не найден: настройки драйвера не применяются.'
     }
 
     $state = Get-State
@@ -189,7 +193,7 @@ function Show-MaximumOptimization {
     Write-Host 'fullscreen-флаг, HAGS, настройки GTA, агрессивные службы, визуальные эффекты,'
     Write-Host 'фоновые приложения, Power Throttling, глобальный FSO-off, VBS/Hyper-V/Memory Integrity off.'
     Write-Host 'GTA: fullscreen + Majestic Reduce (AF0, replay-буфер, heapSize) без изменения разрешения.'
-    Write-Host 'Если найден NVIDIA Profile Inspector - предложит применить NVIDIA-профиль GTA5.'
+    Write-Host 'NVIDIA-профиль GTA5: если NPI нет, предложит скачать его с GitHub и применить.'
     Write-Host ''
     Write-Warn 'ПОСЛЕ ПЕРЕЗАГРУЗКИ WSL2, Docker Desktop, Windows Sandbox и Android-подсистема НЕ БУДУТ работать.'
     Write-Warn 'Вернуть: Restore.bat + перезагрузка. Defender real-time остаётся включён (исключения уже есть).'
@@ -218,8 +222,12 @@ function Show-MaximumOptimization {
         if (Confirm-Action 'Найден NVIDIA Profile Inspector. Применить NVIDIA-профиль GTA5?' -DefaultYes) {
             Invoke-NpiImport -Kind Max | Out-Null
         }
+    } elseif (Test-NvidiaGpuPresent) {
+        if (Confirm-Action 'NVIDIA-профиль не настроен. Скачать NPI с GitHub (~0,4 МБ) и применить профиль GTA5?' -DefaultYes) {
+            Install-AndApplyNpi | Out-Null
+        }
     } else {
-        Write-Info 'NPI не найден: NVIDIA-настройки не применены. Инструкция: nvidia\README.txt.'
+        Write-Info 'NVIDIA GPU не найден: настройки драйвера не применяются.'
     }
 
     if (-not (Test-LauncherRunning)) {

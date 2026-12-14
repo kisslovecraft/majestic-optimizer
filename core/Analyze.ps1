@@ -191,7 +191,8 @@ function Show-Preflight {
 
     $npi = Get-NpiPath
     if ($npi) { Write-Host '[OK] NVIDIA Profile Inspector найден.' -ForegroundColor Green }
-    else { Write-Host '[i] NPI не найден (NVIDIA-профиль не автоматизирован).' -ForegroundColor Gray }
+    elseif (Test-NvidiaGpuPresent) { Write-Host '[i] NPI не установлен: сессия скачает его автоматически (нужен интернет).' -ForegroundColor Gray }
+    else { Write-Host '[i] NVIDIA GPU не найден: профиль NVIDIA не нужен.' -ForegroundColor Gray }
 
     $gpu = Get-NvidiaInfo
     if ($gpu) {

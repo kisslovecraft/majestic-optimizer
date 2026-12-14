@@ -1,8 +1,10 @@
-﻿# Majestic Optimizer 1.2.5 (English quick guide)
+﻿# Majestic Optimizer 1.2.6 (English quick guide)
 
 Portable Windows 10/11 optimizer for **GTA 5 Legacy / Majestic RP**. The UI is Russian; this file explains the main modes.
 
 > This is not a “300 FPS” miracle. Majestic is CPU-bound: server scripts, custom assets and 100+ players. Expect +5–25%, fewer stutters and better 1% lows.
+
+**1.2.6:** the NVIDIA driver profile is now applied automatically. The tool downloads the pinned official NVIDIA Profile Inspector release (3.0.2.1) from GitHub, verifies its SHA256, installs it into `tools\nvidiaProfileInspector`, and imports `nvidia\GTA5-Majestic.nip`. Game Session and Maximum ask for confirmation; Guardian downloads and applies it silently. NPI is still not bundled in the ZIP.
 
 **1.2.5:** the Guardian tray icon turns red when applying or restoring a session fails, and returns to green/yellow/gray after a successful action.
 
@@ -60,9 +62,16 @@ It has its **own** `data\debloat` journal and `WindowsDebloatRestore.bat`. It do
 - Smart Auto-Tune (CPU/GPU/VRAM verdict);
 - diagnostic ZIP for support.
 
-## NVIDIA (optional)
+## NVIDIA (automatic)
 
-`nvidia\GTA5-Majestic.nip` contains Power max, Low Latency Ultra, VSync off, High performance, Shader Cache 10 GB. Install **NVIDIA Profile Inspector** (MIT) into `tools\nvidiaProfileInspector`, then use `8 → 13` or let Guardian apply it.
+`nvidia\GTA5-Majestic.nip` contains Power max, Low Latency Ultra, VSync off, High performance, Shader Cache 10 GB. The tool now does everything itself:
+
+1. In Game Session or Maximum, accept “Download NPI from GitHub (~0.4 MB) and apply the GTA5 profile?”.
+2. It downloads the pinned official **NPI 3.0.2.1**, verifies the ZIP SHA256, extracts it to `tools\nvidiaProfileInspector` and imports the `.nip`.
+3. Guardian does this silently on the first game session if NPI is missing.
+4. Manually: `8 → 13 → 1`.
+
+NPI needs .NET Framework 4.8 (included in current Windows 10/11) and administrator rights. It is not bundled: it is downloaded only from Orbmu2k’s GitHub releases and verified. The profile is written to the same driver database as NVIDIA Control Panel, so it shows under “Manage 3D settings”; NVIDIA App may not expose every hidden setting. Don’t press **Optimize** in NVIDIA App after applying — re-apply the profile instead. After a driver update the profile may reset; the next session or Guardian will apply it again.
 
 ## Restore / uninstall
 

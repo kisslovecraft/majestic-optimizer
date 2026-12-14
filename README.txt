@@ -1,4 +1,4 @@
-﻿MAJESTIC OPTIMIZER 1.2.5
+﻿MAJESTIC OPTIMIZER 1.2.6
 ========================
 
 Оптимизация GTA 5 / Majestic RP для Windows 10/11.
@@ -9,7 +9,7 @@
 1. Закрой GTA V и Majestic Launcher.
 2. Запусти Start.bat (UAC -> Да).
 3. Нажми Enter -> "1. ИГРОВАЯ СЕССИЯ". Перезагрузка НЕ нужна.
-4. Настрой NVIDIA вручную или подключи NPI (nvidia\README.txt).
+4. NVIDIA: ответь "Да" на предложение скачать NPI - инструмент поставит его сам.
 5. Закрой фон через "5. Игровой буст".
 6. Запусти Majestic, зайди на сервер.
 7. Проверь FPS: "7. Диагностика" -> "2. Замер 60 секунд".
@@ -32,7 +32,8 @@ Start.bat -> 14 (или Guardian.bat) ставит скрытую задачу W
 - ставит GTA5 High;
 - после выхода из GTA5 ждёт 60 сек и возвращает всё;
 - если игра перезапустилась - откат отменяется;
-- иконка в трее: зелёная - следит, жёлтая - сессия, серая - пауза.
+- иконка в трее: зелёная - следит, жёлтая - сессия, серая - пауза;
+- если NPI нет, скачивает и применяет NVIDIA-профиль сам.
 Меню Guardian: 1 установить, 2 удалить+вернуть, 3 вернуть сейчас,
 4 статус, 5 история, 6 режим, 7 пауза, 8 лог, 0 назад.
 Трей: правый клик - меню, пауза/продолжить, вернуть всё, лог.
@@ -41,7 +42,7 @@ Windows может спрятать иконку в переполнение - �
 GuardianRestore.bat - аварийный откат.
 Guardian использует data\guardian, не конфликтует с main и debloat.
 
-НОВОЕ В 1.2 / 1.2.5
+НОВОЕ В 1.2 / 1.2.6
 -------------------
 - Guardian 2.0: мягкий/агрессивный режим, пауза, история сессий (FPS/время/сервер/сводка), лог.
 - Smart Auto-Tune: 30 сек, вердикт CPU/GPU/VRAM/температура/лимит 80 FPS.
@@ -49,6 +50,8 @@ Guardian использует data\guardian, не конфликтует с main
 - Менеджер кэша 2.0: размер/дата/выборочное удаление.
 - Точечный откат и отчёт изменений (8 -> 14).
 - Uninstall.bat, проверка обновлений, README_EN.md.
+- 1.2.6: NPI скачивается автоматически с GitHub (SHA256 проверяется),
+  кладётся в tools\nvidiaProfileInspector и применяет профиль GTA5.
 - 1.2.5: красная иконка Guardian при ошибке применения/отката.
 - 1.2.4: иконка Guardian в трее со статусом (следит/сессия/пауза), меню
   быстрых действий и открытие главного меню двойным кликом.
@@ -88,7 +91,7 @@ Majestic - тяжёлый RP-сервер, он упирается в один �
 - GTA settings: полный экран вместо borderless, VSync off, AF=4.
 - Агрессивные службы: DiagTrack, WSearch, SysMain, Spooler, Xbox, WerSvc и др.
 - Power Throttling off, визуальные эффекты Windows off.
-- NVIDIA-профиль через NPI (опционально): Power max, Low Latency Ultra, VSync off.
+- NVIDIA-профиль через NPI (авто-загрузка): Power max, Low Latency Ultra, VSync off.
 - Игровой буст: закрыть фон + приоритет GTA5 High.
 - HAGS и VBS/Hyper-V НЕ трогает, reboot не нужен.
 
@@ -120,7 +123,7 @@ MAJESTIC REDUCE (4 -> 6)
 ПЕРЕДАТЬ ДРУГУ
 --------------
 Меню -> "10. Подготовить ZIP для передачи".
-В ZIP не входят backups/logs (личные данные) и NPI (скачивается отдельно).
+В ZIP не входят backups/logs (личные данные) и NPI (скачивается автоматически).
 Другу: распаковать, Start.bat от администратора, Enter (сессия) или 12/13.
 Откат: Restore.bat.
 
@@ -139,6 +142,8 @@ VBS/Hyper-V, NVIDIA-профиль (если NPI) и settings.xml.
 - Docker/WSL не работают после постоянного максимума -> Restore.bat + перезагрузка.
 - После сессии всё вернулось не сразу -> часть визуальных эффектов применится после перезахода.
 - NPI не нашёл профиль -> открой NPI, выбери Grand Theft Auto V, Import -> Merge.
+- NPI не скачался -> проверь интернет/GitHub; скачай вручную и распакуй в
+  tools\nvidiaProfileInspector, затем "8" -> "13" -> "2".
 - Не найдена игра -> "4. GTA V / Majestic" -> "5. Указать путь вручную".
 
 ФАЙЛЫ
@@ -146,4 +151,5 @@ VBS/Hyper-V, NVIDIA-профиль (если NPI) и settings.xml.
 Start.bat, Restore.bat, WindowsDebloat.bat, WindowsDebloatRestore.bat,
 Guardian.bat, GuardianRestore.bat, Uninstall.bat, README.md, README_EN.md,
 README.txt, CHANGELOG.md, core\*.ps1, nvidia\*.nip, nvidia\README.txt,
-docs\FPS_GUIDE.txt, data\ (создаётся: backups/logs).
+docs\FPS_GUIDE.txt, data\ (создаётся: backups/logs),
+tools\ (создаётся: NPI скачивается при первом применении).

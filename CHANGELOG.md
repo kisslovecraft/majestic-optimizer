@@ -1,5 +1,13 @@
 ﻿# Changelog
 
+## 1.2.6 - 2026-12-14
+
+- NVIDIA driver profile automation no longer requires a manual NPI download.
+- The tool downloads the pinned official NVIDIA Profile Inspector 3.0.2.1 ZIP from GitHub, verifies its SHA256 and size, extracts it into `tools\nvidiaProfileInspector` and imports `nvidia\GTA5-Majestic.nip`.
+- Game Session and Maximum offer the automatic NPI setup after the regular tweaks; Guardian performs it silently on the first game session when NPI is missing.
+- NPI is still not bundled in the portable ZIP; only the official GitHub release is downloaded, and the pinned SHA256 is enforced.
+- Added `.NET Framework 4.8` and NVIDIA GPU checks with clear messages. NPI always runs elevated because it requires administrator rights.
+
 ## 1.2.5 - 2026-12-14
 
 - The Guardian tray icon turns red when the session apply or restore fails, and clears after a successful action.
