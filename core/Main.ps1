@@ -24,6 +24,7 @@ try { $Host.UI.RawUI.WindowTitle = 'Majestic Optimizer' } catch { }
 . (Join-Path $PSScriptRoot 'History.ps1')
 . (Join-Path $PSScriptRoot 'Analyze.ps1')
 . (Join-Path $PSScriptRoot 'RestoreTools.ps1')
+. (Join-Path $PSScriptRoot 'Update.ps1')
 
 Initialize-Environment
 
@@ -122,6 +123,7 @@ function Show-MainMenu {
     Write-Host '  Сессия: запустил перед игрой -> после игры пункт 9. Без reboot.' -ForegroundColor DarkGray
     Write-Host '  Все изменения обратимы. Игра и античит не модифицируются.' -ForegroundColor DarkGray
     Write-Host '  Guardian: пункт 14 | WindowsDebloat: отдельный файл | Удаление: Uninstall.bat' -ForegroundColor DarkGray
+    Write-Host '  Автообновление: проверка GitHub при каждом запуске (8 -> 15 - вручную).' -ForegroundColor DarkGray
     Write-Host ''
 }
 
@@ -518,7 +520,7 @@ function Show-AdvancedMenu {
         Write-Host ' 12. Defender real-time: включить'
         Write-Host ' 13. NVIDIA профиль (NPI): Low Latency Ultra / Power max'
         Write-Host ' 14. Точечный откат / отчёт изменений'
-        Write-Host ' 15. Проверить обновления (GitHub)'
+        Write-Host ' 15. Проверить и установить обновление (GitHub)'
         Write-Host '  0. Назад'
         Write-Host ''
         $choice = Read-Host 'Выбор'
@@ -609,6 +611,8 @@ if ($sessionState.SessionActive) {
         Pause-Menu
     }
 }
+
+try { Invoke-StartupUpdateCheck } catch { Write-Log ('Update startup check error: ' + $_.Exception.Message) }
 
 while ($true) {
     Show-MainMenu

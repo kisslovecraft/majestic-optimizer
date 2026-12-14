@@ -1,5 +1,15 @@
 ﻿# Changelog
 
+## 1.2.7 - 2026-12-14
+
+- GitHub auto-update: the latest release is checked on every `Start.bat` launch, and manually via `8 → 15`.
+- Before replacing any file, all changes applied by the old version are rolled back: Boost priority watcher stopped, Guardian task/processes stopped and its changes restored, main session/settings/NVIDIA profile restored, Windows Debloat restored. If any rollback step fails, the update is aborted and app files stay untouched.
+- The update downloads the release ZIP, checks its size and SHA256 (GitHub asset digest, fallback to the release notes), verifies `VERSION.txt`, `core/Common.ps1` and PowerShell syntax of every `core/*.ps1`.
+- App files are replaced as a whole from the release ZIP and stale `core/*.ps1` files are removed, so updating works from any old version even after skipping many releases/commits.
+- `data/` and `tools/` are preserved. Old app files are backed up to `data/backups/app-before-update-<version>-<date>.zip`.
+- The Guardian scheduled task is restarted after the update if it was installed; the app then offers to restart.
+- Version comparison is numeric (`1.2.10 > 1.2.9`, `v` prefix stripped), not string equality. The current release can also be reinstalled (repair).
+
 ## 1.2.6 - 2026-12-14
 
 - NVIDIA driver profile automation no longer requires a manual NPI download.

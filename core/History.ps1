@@ -1,5 +1,5 @@
 ﻿#requires -version 5.1
-# Majestic Optimizer - session history, change report, diagnostic ZIP, update check.
+# Majestic Optimizer - session history, change report, diagnostic ZIP.
 
 $ErrorActionPreference = 'Continue'
 
@@ -254,26 +254,4 @@ function New-DiagnosticZip {
     } finally {
         Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
     }
-}
-
-function Invoke-UpdateCheck {
-    Write-Step 'Проверка обновлений'
-    try {
-        $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/kisslovecraft/majestic-optimizer/releases/latest' `
-            -Headers @{ 'User-Agent' = 'MajesticOptimizer'; 'Accept' = 'application/vnd.github+json' } -ErrorAction Stop
-        $latest = [string]$rel.tag_name
-        Write-Info ('Установлено: v' + $script:ToolVersion)
-        Write-Info ('На GitHub: ' + $latest)
-        if ($latest.TrimStart('v') -ne $script:ToolVersion) {
-            Write-Warn 'Есть более новая версия.'
-            if (Confirm-Action 'Открыть страницу релиза?' -DefaultYes) {
-                Start-Process $rel.html_url
-            }
-        } else {
-            Write-Ok 'Установлена последняя версия.'
-        }
-    } catch {
-        Write-Warn ('Не удалось проверить обновления: ' + $_.Exception.Message)
-    }
-    Pause-Menu
 }
