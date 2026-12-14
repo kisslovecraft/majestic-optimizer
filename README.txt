@@ -1,4 +1,4 @@
-﻿MAJESTIC OPTIMIZER 1.2.8
+﻿MAJESTIC OPTIMIZER 1.2.9
 ========================
 
 Оптимизация GTA 5 / Majestic RP для Windows 10/11.
@@ -42,7 +42,7 @@ Windows может спрятать иконку в переполнение - �
 GuardianRestore.bat - аварийный откат.
 Guardian использует data\guardian, не конфликтует с main и debloat.
 
-НОВОЕ В 1.2 / 1.2.8
+НОВОЕ В 1.2 / 1.2.9
 -------------------
 - Guardian 2.0: мягкий/агрессивный режим, пауза, история сессий (FPS/время/сервер/сводка), лог.
 - Smart Auto-Tune: 30 сек, вердикт CPU/GPU/VRAM/температура/лимит 80 FPS.
@@ -50,6 +50,11 @@ Guardian использует data\guardian, не конфликтует с main
 - Менеджер кэша 2.0: размер/дата/выборочное удаление.
 - Точечный откат и отчёт изменений (8 -> 14).
 - Uninstall.bat, автообновление с GitHub, README_EN.md.
+- 1.2.9: Xbox-службы (XblAuthManager, XblGameSave, XboxNetApiSvc,
+  XboxGipSvc) больше НЕ отключаются автоматически в сессии/максимуме:
+  остановка XboxGipSvc ломает ввод геймпада, и машина в GTA сама
+  поворачивает колёса и едет назад. Ручной пункт 8 -> 1 остался с
+  предупреждением.
 - 1.2.8: безопасная остановка фоновых процессов: точный поиск watcher
   Guardian (не задевает посторонние PowerShell), проверка PID вотчера
   Boost перед остановкой, Uninstall останавливает вотчер приоритета.
@@ -97,7 +102,8 @@ Majestic - тяжёлый RP-сервер, он упирается в один �
 - Fullscreen Optimizations off (глобально + GTA5.exe).
 - Исключения Defender для игры и кэша.
 - GTA settings: полный экран вместо borderless, VSync off, AF=4.
-- Агрессивные службы: DiagTrack, WSearch, SysMain, Spooler, Xbox, WerSvc и др.
+- Агрессивные службы: DiagTrack, WSearch, SysMain, Spooler, WerSvc и др.
+  Xbox/контроллерные службы автоматически НЕ отключаются (ломают геймпад).
 - Power Throttling off, визуальные эффекты Windows off.
 - NVIDIA-профиль через NPI (авто-загрузка): Power max, Low Latency Ultra, VSync off.
 - Игровой буст: закрыть фон + приоритет GTA5 High.

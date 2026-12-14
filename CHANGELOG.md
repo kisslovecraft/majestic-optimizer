@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## 1.2.9 - 2026-12-14
+
+- Fixed phantom vehicle control in GTA V (car steering its wheels and reversing by itself with no input) caused by the aggressive session disabling Xbox controller services, especially `XboxGipSvc`.
+- `Invoke-AggressiveServices` no longer touches `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc` or `XboxGipSvc` in Game Session and Maximum. Those services remain available only in the manual services menu (`8 → 1`) with an explicit warning.
+- Updated docs and troubleshooting notes (gamepad drift check, how to restore Xbox services after an old-version session).
+
 ## 1.2.8 - 2026-12-14
 
 - Guardian watcher process lookup is now exact (`-File ...\core\Guardian.ps1`) everywhere: Guardian menu, Uninstall and auto-update. Unrelated PowerShell processes whose command text merely mentions `Guardian.ps1` are not stopped.

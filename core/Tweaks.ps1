@@ -503,6 +503,10 @@ function Disable-ServiceSafe {
 function Invoke-AggressiveServices {
     Write-Step 'Агрессивное отключение служб'
 
+    # Xbox/controller services (XblAuthManager, XblGameSave, XboxNetApiSvc, XboxGipSvc)
+    # are intentionally NOT touched here: stopping XboxGipSvc corrupts controller
+    # input (phantom steering/triggers in GTA V). They remain only in the manual
+    # services menu with an explicit warning.
     $names = @(
         'DiagTrack',
         'dmwappushservice',
@@ -513,10 +517,6 @@ function Invoke-AggressiveServices {
         'WSearch',
         'SysMain',
         'PrintSpooler',
-        'XblAuthManager',
-        'XblGameSave',
-        'XboxNetApiSvc',
-        'XboxGipSvc',
         'WMPNetworkSvc',
         'WerSvc'
     )
@@ -527,7 +527,8 @@ function Invoke-AggressiveServices {
     }
 
     Write-Ok ('Отключено служб: ' + $count + '.')
-    Write-Warn 'Печать, поиск Windows, Xbox/геймпад и часть медиа-функций могут не работать до Restore.'
+    Write-Warn 'Печать, поиск Windows и часть медиа-функций могут не работать до Restore.'
+    Write-Info 'Службы Xbox/контроллеров не отключаются автоматически (ломают ввод геймпада).'
 }
 
 function Invoke-VbsOff {
@@ -632,10 +633,10 @@ function Get-ServiceCandidateList {
         [pscustomobject]@{ Name='WSearch';          Title='Windows Search';                     Risk='Средний';    Note='Индексация файлов. Поиск в меню Пуск станет медленнее.' },
         [pscustomobject]@{ Name='SysMain';          Title='Superfetch / SysMain';               Risk='Средний';    Note='На SSD пользы мало; отключение уменьшает фоновый диск.' },
         [pscustomobject]@{ Name='PrintSpooler';     Title='Диспетчер печати';                   Risk='Средний';    Note='Нужен для принтеров/сканеров.' },
-        [pscustomobject]@{ Name='XblAuthManager';   Title='Xbox Live Auth';                     Risk='Средний';    Note='Нужен для Xbox/Game Pass/части контроллеров.' },
+        [pscustomobject]@{ Name='XblAuthManager';   Title='Xbox Live Auth';                     Risk='Средний';    Note='Нужен для Xbox/Game Pass/части контроллеров. Может сломать ввод геймпада.' },
         [pscustomobject]@{ Name='XblGameSave';      Title='Xbox Live Game Save';                Risk='Средний';    Note='Облачные сохранения Xbox.' },
         [pscustomobject]@{ Name='XboxNetApiSvc';    Title='Xbox Live Networking';               Risk='Средний';    Note='Сетевая часть Xbox.' },
-        [pscustomobject]@{ Name='XboxGipSvc';       Title='Xbox Controller';                    Risk='Средний';    Note='Нужен для геймпада Xbox.' }
+        [pscustomobject]@{ Name='XboxGipSvc';       Title='Xbox Controller';                    Risk='Высокий';    Note='Управляет вводом Xbox-контроллеров. Отключение может сломать или исказить ввод геймпада (машина сама рулит/едет).' }
     )
 }
 
