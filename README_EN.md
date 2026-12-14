@@ -1,8 +1,10 @@
-﻿# Majestic Optimizer 1.2.2 (English quick guide)
+﻿# Majestic Optimizer 1.2.3 (English quick guide)
 
 Portable Windows 10/11 optimizer for **GTA 5 Legacy / Majestic RP**. The UI is Russian; this file explains the main modes.
 
 > This is not a “300 FPS” miracle. Majestic is CPU-bound: server scripts, custom assets and 100+ players. Expect +5–25%, fewer stutters and better 1% lows.
+
+**1.2.3:** Guardian is built into `Start.bat` (item **14**); its menu returns to the main menu instead of closing the app. Windows Debloat stays separate.
 
 **1.2.2:** `majestic.json` is written without a BOM, so Majestic Launcher keeps all keys instead of resetting the config; `DX_Version` is no longer forced to DirectX 10.
 
@@ -23,7 +25,7 @@ Portable Windows 10/11 optimizer for **GTA 5 Legacy / Majestic RP**. The UI is R
 
 ## Guardian (hidden auto-pilot)
 
-Run `Guardian.bat` → `1. Enable`:
+Run `Start.bat` → `14` (or `Guardian.bat`) → `1. Enable`:
 
 - installs a hidden scheduled task at logon with highest privileges;
 - watches Majestic Launcher / GTA5;

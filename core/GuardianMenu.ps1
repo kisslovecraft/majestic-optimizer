@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Continue'
 Initialize-Environment -Quiet
 
 if (-not (Test-Admin)) {
-    Write-Err 'Нужны права администратора. Запусти Guardian.bat (он запросит UAC).'
+    Write-Err 'Нужны права администратора. Запусти Start.bat → 14 (Guardian) или Guardian.bat.'
     Read-Host 'Нажми Enter' | Out-Null
     exit 1
 }
@@ -178,7 +178,7 @@ while ($true) {
     Write-Host '  6. Переключить режим: мягкий / агрессивный'
     Write-Host '  7. Пауза / продолжить'
     Write-Host '  8. Открыть лог Guardian'
-    Write-Host '  0. Выход'
+    Write-Host '  0. Назад / выход'
     Write-Host ''
     $choice = Read-Host 'Выбор'
     switch ($choice) {
@@ -204,7 +204,7 @@ while ($true) {
         '6' { Set-GuardianMode; Pause-Menu }
         '7' { Set-GuardianPause; Pause-Menu }
         '8' { Open-GuardianLog }
-        '0' { exit 0 }
+        '0' { return }
         default { }
     }
 }

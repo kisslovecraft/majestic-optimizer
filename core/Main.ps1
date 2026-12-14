@@ -45,6 +45,23 @@ function Update-CachedInfo {
     $script:Fps      = Get-LastFpsReport -LogPath $script:GameInfo.FpsLog
 }
 
+function Show-GuardianMenu {
+    $guardianMenu = Join-Path $PSScriptRoot 'GuardianMenu.ps1'
+    if (-not (Test-Path -LiteralPath $guardianMenu)) {
+        Write-Warn 'Не найден core\GuardianMenu.ps1.'
+        Pause-Menu
+        return
+    }
+
+    try {
+        & $guardianMenu
+    } catch {
+        Write-Warn ('Guardian: ' + $_.Exception.Message)
+        Pause-Menu
+    }
+    Update-CachedInfo
+}
+
 function Show-Disclaimer {
     $flag = Join-Path $script:DataRoot 'first-run.flag'
     if (Test-Path -LiteralPath $flag) { return }
@@ -99,11 +116,12 @@ function Show-MainMenu {
     Write-Host ' 11. Гайд: почему нет 300 FPS и что реально помогает'
     Write-Host ' 12. Безопасная оптимизация (без VBS/Hyper-V/служб)' -ForegroundColor Green
     Write-Host ' 13. МАКСИМАЛЬНАЯ ЭФФЕКТИВНОСТЬ (постоянно, VBS/Hyper-V)' -ForegroundColor Magenta
+    Write-Host ' 14. GUARDIAN — автопилот Majestic (установка/статус/откат)' -ForegroundColor Cyan
     Write-Host '  0. Выход'
     Write-Host ''
     Write-Host '  Сессия: запустил перед игрой -> после игры пункт 9. Без reboot.' -ForegroundColor DarkGray
     Write-Host '  Все изменения обратимы. Игра и античит не модифицируются.' -ForegroundColor DarkGray
-    Write-Host '  Автопилот: Guardian.bat | Debbloat: WindowsDebloat.bat | Удаление: Uninstall.bat' -ForegroundColor DarkGray
+    Write-Host '  Guardian: пункт 14 | WindowsDebloat: отдельный файл | Удаление: Uninstall.bat' -ForegroundColor DarkGray
     Write-Host ''
 }
 
@@ -617,6 +635,7 @@ while ($true) {
         '11' { Show-FpsGuide }
         '12' { Show-SafeOptimization }
         '13' { Show-MaximumOptimization }
+        '14' { Show-GuardianMenu }
         '0' {
             Write-Log 'Выход.'
             exit 0

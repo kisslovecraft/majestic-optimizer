@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## 1.2.3 - 2026-12-14
+
+- Guardian is now built into `Start.bat`: main menu item **14** opens install/status/history/mode/pause/log/rollback. `Guardian.bat` remains a direct shortcut to the same menu.
+- The Guardian menu now returns to the main menu instead of closing the whole optimizer.
+- Windows Debloat remains a separate tool; its services/journal are not merged into `Start.bat`.
+- Updated the menu hints and docs for the single-entry workflow.
+
 ## 1.2.2 - 2026-12-14
 
 - Fixed `majestic.json` being reset by Majestic Launcher: the optimizer now writes it as UTF-8 **without BOM**. The launcher parses this file with `JSON.parse`; a BOM made it silently fall back to defaults and replace a 48-key config with 8 keys.
