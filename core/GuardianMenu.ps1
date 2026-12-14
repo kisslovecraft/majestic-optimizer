@@ -50,6 +50,7 @@ function Install-Guardian {
         try { Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue } catch { }
         try { Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue } catch { }
     }
+    Stop-GuardianProcesses
 
     $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
     $arg = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $guardianScript + '"'

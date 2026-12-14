@@ -14,6 +14,7 @@ $ErrorActionPreference = 'Continue'
 . (Join-Path $PSScriptRoot 'Restore.ps1')
 . (Join-Path $PSScriptRoot 'GuardianConfig.ps1')
 . (Join-Path $PSScriptRoot 'History.ps1')
+. (Join-Path $PSScriptRoot 'GuardianTray.ps1')
 
 $guardianData = Join-Path $script:RootDir 'data\guardian'
 Initialize-Environment -DataRoot $guardianData -Quiet
@@ -114,6 +115,152 @@ function Invoke-GuardianRestore {
     }
 }
 
+# --- Tray icon -------------------------------------------------------------
+
+$script:GuardianTray = $null
+$script:GuardianTrayIcons = @{}
+$script:GuardianTrayAction = ''
+$script:GuardianTrayState = ''
+
+function Open-GuardianMenuWindow {
+    try {
+        $bat = Join-Path $script:RootDir 'Guardian.bat'
+        if (Test-Path -LiteralPath $bat) {
+            Start-Process -FilePath $bat -WorkingDirectory $script:RootDir -ErrorAction Stop | Out-Null
+            return
+        }
+        $menu = Join-Path $PSScriptRoot 'GuardianMenu.ps1'
+        Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $menu + '"')) -WorkingDirectory $script:RootDir -ErrorAction Stop | Out-Null
+    } catch {
+        Write-Log ('Guardian tray: menu error: ' + $_.Exception.Message)
+        try {
+            [System.Windows.Forms.MessageBox]::Show('Не удалось открыть меню Guardian. Подробности в логе.', 'Majestic Guardian', [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Warning) | Out-Null
+        } catch { }
+    }
+}
+
+function Open-GuardianLogWindow {
+    try {
+        $dir = Join-Path $guardianData 'logs'
+        $log = Get-ChildItem -LiteralPath $dir -Filter 'optimizer-*.log' -File -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if (-not $log) {
+            [System.Windows.Forms.MessageBox]::Show('Логов Guardian пока нет.', 'Majestic Guardian', [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information) | Out-Null
+            return
+        }
+        Start-Process -FilePath 'notepad.exe' -ArgumentList ('"' + $log.FullName + '"') -ErrorAction Stop | Out-Null
+    } catch {
+        Write-Log ('Guardian tray: log error: ' + $_.Exception.Message)
+    }
+}
+
+function Toggle-GuardianTrayPause {
+    try {
+        $cfg = Get-GuardianConfig
+        $cfg.Paused = -not $cfg.Paused
+        Save-GuardianConfig -Config $cfg
+        Write-Log ('Guardian: paused=' + $cfg.Paused + ' (tray)')
+        Update-GuardianTrayState
+    } catch {
+        Write-Log ('Guardian tray: pause error: ' + $_.Exception.Message)
+    }
+}
+
+function Request-GuardianTrayRestore {
+    $game = Get-Process -Name 'GTA5' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($game) {
+        [System.Windows.Forms.MessageBox]::Show('Сначала закрой GTA5. Пока игра запущена, откат небезопасен.', 'Majestic Guardian', [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Warning) | Out-Null
+        return
+    }
+    $answer = [System.Windows.Forms.MessageBox]::Show('Вернуть все изменения Guardian сейчас?', 'Majestic Guardian', [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
+    if ($answer -ne [System.Windows.Forms.DialogResult]::Yes) { return }
+    $script:GuardianTrayAction = 'restore'
+}
+
+function Update-GuardianTrayState {
+    param($Config)
+
+    if (-not $script:GuardianTray) { return }
+    if (-not $Config) { $Config = Get-GuardianConfig }
+
+    $trayState = if ($script:armed) { 'session' } elseif ($Config.Paused) { 'paused' } else { 'idle' }
+    $key = $trayState + '|' + [string]([bool]$Config.Paused)
+    if ($script:GuardianTrayState -eq $key) { return }
+
+    Set-GuardianTrayVisual -Tray $script:GuardianTray -Icons $script:GuardianTrayIcons -State $trayState -Paused ([bool]$Config.Paused) -SessionActive ([bool]$script:armed)
+    $script:GuardianTrayState = $key
+}
+
+function Initialize-GuardianTray {
+    $ni = $null
+    try {
+        $script:GuardianTrayIcons = Initialize-GuardianTrayIcons -DataDir $guardianData
+
+        $ni = New-Object System.Windows.Forms.NotifyIcon
+        $ni.Icon = $script:GuardianTrayIcons['idle']
+        $ni.Text = 'Majestic Guardian: следит за GTA5'
+
+        $menu = New-Object System.Windows.Forms.ContextMenuStrip
+        $title = New-Object System.Windows.Forms.ToolStripMenuItem('Majestic Guardian')
+        $title.Enabled = $false
+        [void]$menu.Items.Add($title)
+        $status = New-Object System.Windows.Forms.ToolStripMenuItem('Статус: следит')
+        $status.Enabled = $false
+        [void]$menu.Items.Add($status)
+        [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
+
+        $open = New-Object System.Windows.Forms.ToolStripMenuItem('Открыть меню Guardian')
+        $open.add_Click({ Open-GuardianMenuWindow })
+        [void]$menu.Items.Add($open)
+
+        $pause = New-Object System.Windows.Forms.ToolStripMenuItem('Пауза')
+        $pause.add_Click({ Toggle-GuardianTrayPause })
+        [void]$menu.Items.Add($pause)
+
+        $restore = New-Object System.Windows.Forms.ToolStripMenuItem('Вернуть всё сейчас…')
+        $restore.add_Click({ Request-GuardianTrayRestore })
+        [void]$menu.Items.Add($restore)
+
+        [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
+        $log = New-Object System.Windows.Forms.ToolStripMenuItem('Открыть лог')
+        $log.add_Click({ Open-GuardianLogWindow })
+        [void]$menu.Items.Add($log)
+
+        $ni.ContextMenuStrip = $menu
+        $ni.add_DoubleClick({ Open-GuardianMenuWindow })
+
+        $script:GuardianTray = [pscustomobject]@{
+            NotifyIcon  = $ni
+            Menu        = $menu
+            StatusItem  = $status
+            PauseItem   = $pause
+            RestoreItem = $restore
+        }
+        $script:GuardianTrayState = ''
+        $ni.Visible = $true
+        Update-GuardianTrayState
+        Write-Log 'Guardian: tray icon started'
+    } catch {
+        Write-Log ('Guardian: tray icon unavailable: ' + $_.Exception.Message)
+        if ($script:GuardianTray) {
+            try { $script:GuardianTray.NotifyIcon.Visible = $false; $script:GuardianTray.NotifyIcon.Dispose() } catch { }
+            $script:GuardianTray = $null
+        } elseif ($ni) {
+            try { $ni.Visible = $false; $ni.Dispose() } catch { }
+        }
+        if ($script:GuardianTrayIcons) {
+            Remove-GuardianTray -Tray $null -Icons $script:GuardianTrayIcons
+            $script:GuardianTrayIcons = @{}
+        }
+    }
+}
+
+function Close-GuardianTray {
+    Remove-GuardianTray -Tray $script:GuardianTray -Icons $script:GuardianTrayIcons
+    $script:GuardianTray = $null
+    $script:GuardianTrayIcons = @{}
+}
+
 if ($Restore) {
     Invoke-GuardianRestore
     exit 0
@@ -141,9 +288,24 @@ $missingSince = $null
 $appliedAt = $null
 $suppressLauncher = $false
 
+Initialize-GuardianTray
 Write-Log 'Guardian: watcher started'
 
 while ($true) {
+    if ($script:GuardianTrayAction -eq 'restore') {
+        $script:GuardianTrayAction = ''
+        Write-Log 'Guardian: tray restore requested'
+        Invoke-GuardianRestore
+        $armed = $false
+        $gameSeen = $false
+        $missingSince = $null
+        $appliedAt = $null
+        $suppressLauncher = $true
+        Update-GuardianTrayState
+        Wait-GuardianTrayTick -Tray $script:GuardianTray
+        continue
+    }
+
     $game = Get-Process -Name 'GTA5' -ErrorAction SilentlyContinue | Select-Object -First 1
     $launcher = Get-Process -Name 'Majestic Launcher' -ErrorAction SilentlyContinue | Select-Object -First 1
     $altv = Get-Process -Name 'altv' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -155,8 +317,9 @@ while ($true) {
     $trigger = $game -or ((-not $suppressLauncher) -and ($launcher -or $altv))
 
     $guardianConfig = Get-GuardianConfig
+    Update-GuardianTrayState -Config $guardianConfig
     if ($guardianConfig.Paused -and -not $armed) {
-        Start-Sleep -Seconds 3
+        Wait-GuardianTrayTick -Tray $script:GuardianTray
         continue
     }
 
@@ -167,6 +330,7 @@ while ($true) {
         $state = Get-State
         if (-not $state.GuardianSessionActive) {
             Invoke-GuardianApply -GameInfo (Get-GameInfo)
+            Update-GuardianTrayState -Config $guardianConfig
         }
         Write-Log 'Guardian: armed'
     }
@@ -210,5 +374,6 @@ while ($true) {
         }
     }
 
-    Start-Sleep -Seconds 3
+    Update-GuardianTrayState -Config $guardianConfig
+    Wait-GuardianTrayTick -Tray $script:GuardianTray
 }

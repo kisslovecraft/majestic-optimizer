@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## 1.2.4 - 2026-12-14
+
+- Guardian now shows a tray icon while the watcher is running: green (watching), yellow (game session active), gray (paused), red (error).
+- The tray menu opens the Guardian menu, toggles pause, restores changes now (only when GTA5 is closed) and opens the latest log.
+- Double-clicking the icon opens the Guardian menu. If the icon is absent, Guardian is not running.
+- The icon is generated locally in `data\guardian\tray`; no binary assets are bundled.
+
 ## 1.2.3 - 2026-12-14
 
 - Guardian is now built into `Start.bat`: main menu item **14** opens install/status/history/mode/pause/log/rollback. `Guardian.bat` remains a direct shortcut to the same menu.

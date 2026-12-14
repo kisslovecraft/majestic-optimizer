@@ -1,8 +1,10 @@
-﻿# Majestic Optimizer 1.2.3 (English quick guide)
+﻿# Majestic Optimizer 1.2.4 (English quick guide)
 
 Portable Windows 10/11 optimizer for **GTA 5 Legacy / Majestic RP**. The UI is Russian; this file explains the main modes.
 
 > This is not a “300 FPS” miracle. Majestic is CPU-bound: server scripts, custom assets and 100+ players. Expect +5–25%, fewer stutters and better 1% lows.
+
+**1.2.4:** Guardian has a tray icon: green — watching, yellow — game session active, gray — paused, red — error. Right-click for menu, pause/resume, restore now and log. The icon exists only while Guardian is actually running.
 
 **1.2.3:** Guardian is built into `Start.bat` (item **14**); its menu returns to the main menu instead of closing the app. Windows Debloat stays separate.
 
@@ -32,9 +34,12 @@ Run `Start.bat` → `14` (or `Guardian.bat`) → `1. Enable`:
 - applies a no-reboot session on launch, sets GTA5 priority High;
 - waits 60 seconds after GTA5 exits and restores everything;
 - if the game restarts, restore is cancelled;
+- shows a tray icon: green — watching, yellow — session active, gray — paused;
 - own `data\guardian` journal; `GuardianRestore.bat` is the emergency rollback.
 
 Menu options: status, history (FPS/time/server plus per-server summary), soft/aggressive mode, pause, open log, uninstall.
+
+Tray: right-click for open menu, pause/resume, restore now, open log; double-click opens the menu. If the icon is missing, Guardian is not running (`Start.bat` → `14` → `1`). Windows may hide new icons in the overflow area — drag it onto the taskbar to keep the status visible.
 
 ## Windows Debloat (separate)
 
