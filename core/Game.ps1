@@ -197,7 +197,6 @@ function Invoke-GameTweaks {
         @{ XPath = '//graphics/FXAA_Enabled';                   Value = 'false' },
         @{ XPath = '//graphics/TXAA_Enabled';                   Value = 'false' },
         @{ XPath = '//graphics/HdStreamingInFlight';            Value = 'false' },
-        @{ XPath = '//graphics/DX_Version';                     Value = '0' },
         @{ XPath = '//graphics/Shadow_SoftShadows';             Value = '0' },
         @{ XPath = '//graphics/UltraShadows_Enabled';           Value = 'false' },
         @{ XPath = '//graphics/Shadow_ParticleShadows';         Value = 'false' },
@@ -249,6 +248,10 @@ function Invoke-ReduceTweaks {
         return $false
     }
 
+    if (Test-LauncherRunning) {
+        Write-Info 'Majestic Launcher запущен. Конфиг будет дополнен, но heapSize применится после перезапуска клиента.'
+    }
+
     $files = @($GameInfo.SettingsFiles |
         Where-Object { $_ -and (Test-Path -LiteralPath $_) -and ($_ -notmatch 'GTAV Enhanced') } |
         Select-Object -Unique)
@@ -286,7 +289,6 @@ function Invoke-ReduceTweaks {
         @{ XPath = '//graphics/FXAA_Enabled';                   Value = 'false' },
         @{ XPath = '//graphics/TXAA_Enabled';                   Value = 'false' },
         @{ XPath = '//graphics/HdStreamingInFlight';            Value = 'false' },
-        @{ XPath = '//graphics/DX_Version';                     Value = '0' },
         @{ XPath = '//graphics/Shadow_SoftShadows';             Value = '0' },
         @{ XPath = '//graphics/UltraShadows_Enabled';           Value = 'false' },
         @{ XPath = '//graphics/Shadow_ParticleShadows';         Value = 'false' },
@@ -320,18 +322,29 @@ function Invoke-ReduceTweaks {
     if ($jsonPath -and (Test-Path -LiteralPath $jsonPath)) {
         Backup-MajesticJson -GameInfo $GameInfo | Out-Null
         try {
-            $json = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            $raw = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8
+            $json = $raw | ConvertFrom-Json
+            if (-not ($json -is [pscustomobject])) {
+                throw 'ожидался JSON-объект'
+            }
+
             $json | Add-Member -NotePropertyName 'heapSize' -NotePropertyValue 2048 -Force
             $json | Add-Member -NotePropertyName 'discordRichPresence' -NotePropertyValue $false -Force
             $json | Add-Member -NotePropertyName 'textureBudgetPatch' -NotePropertyValue $true -Force
-            $json | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $jsonPath -Encoding UTF8
-            Write-Ok 'majestic.json: heapSize=2048, Discord RPC off, textureBudgetPatch=true.'
+
+            # Launcher uses JSON.parse and rejects a UTF-8 BOM; with a BOM it
+            # silently overwrites the config with defaults.
+            $text = $json | ConvertTo-Json -Depth 8
+            Write-Utf8NoBom -Path $jsonPath -Text $text
+
+            $keys = @((Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json).PSObject.Properties).Count
+            Write-Ok ('majestic.json: heapSize=2048, Discord RPC off, textureBudgetPatch=true (ключей: ' + $keys + ').')
         } catch {
             Write-Warn ('Не удалось обновить majestic.json: ' + $_.Exception.Message)
         }
     }
 
-    Write-Info 'Разрешение, герцовка и оконный режим не изменялись.'
+    Write-Info 'Разрешение, герцовка, оконный режим и DX_Version не изменялись.'
     Write-Warn 'Это безопасный reduce без файлов игры. Настоящий visual reduce (visualsettings/timecycle) требует OpenIV и несёт риск античита.'
     return $true
 }

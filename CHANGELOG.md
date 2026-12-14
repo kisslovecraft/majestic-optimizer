@@ -1,5 +1,13 @@
 ﻿# Changelog
 
+## 1.2.2 - 2026-12-14
+
+- Fixed `majestic.json` being reset by Majestic Launcher: the optimizer now writes it as UTF-8 **without BOM**. The launcher parses this file with `JSON.parse`; a BOM made it silently fall back to defaults and replace a 48-key config with 8 keys.
+- `Majestic Reduce` no longer forces `DX_Version=0` (DirectX 10). The DirectX version is left untouched, so a previously forced DX10 setting does not come back after re-applying.
+- `majestic.json` update preserves every existing launcher key and verifies the written file can be read back.
+- `Restore` still returns the original `majestic.json` byte-for-byte.
+- Verified Guardian rollback in a live GTA V session: state removed, power scheme and GTA settings restored, session recorded in history.
+
 ## 1.2.1 - 2026-12-13
 
 Bug-fix patch after review:

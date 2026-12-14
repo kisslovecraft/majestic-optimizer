@@ -1,4 +1,4 @@
-﻿MAJESTIC OPTIMIZER 1.2.1
+﻿MAJESTIC OPTIMIZER 1.2.2
 ========================
 
 Оптимизация GTA 5 / Majestic RP для Windows 10/11.
@@ -37,7 +37,7 @@ Guardian.bat ставит скрытую задачу Windows:
 GuardianRestore.bat - аварийный откат.
 Guardian использует data\guardian, не конфликтует с main и debloat.
 
-НОВОЕ В 1.2 / 1.2.1
+НОВОЕ В 1.2 / 1.2.2
 -------------------
 - Guardian 2.0: мягкий/агрессивный режим, пауза, история сессий (FPS/время/сервер/сводка), лог.
 - Smart Auto-Tune: 30 сек, вердикт CPU/GPU/VRAM/температура/лимит 80 FPS.
@@ -45,6 +45,8 @@ Guardian использует data\guardian, не конфликтует с main
 - Менеджер кэша 2.0: размер/дата/выборочное удаление.
 - Точечный откат и отчёт изменений (8 -> 14).
 - Uninstall.bat, проверка обновлений, README_EN.md.
+- 1.2.2: majestic.json пишется без BOM (лаунчер больше не сбрасывает конфиг),
+  DX_Version больше не навязывается, остальные ключи лаунчера сохраняются.
 - 1.2.1: исправлены папки логов в diag ZIP, защита кэша/GTA при запущенной игре,
   скрытый debloat-restore в Uninstall, устаревший FPS в истории сессий.
 
@@ -88,12 +90,14 @@ Majestic - тяжёлый RP-сервер, он упирается в один �
 
 MAJESTIC REDUCE (4 -> 6)
 ------------------------
-Безопасный reduce без изменения разрешения, герцовки, оконного режима и VSync:
+Безопасный reduce без изменения разрешения, герцовки, оконного режима, VSync
+и версии DirectX:
 - AF=0;
 - replay-буфер меньше (экономия ~200 МБ RAM);
 - majestic.json: heapSize=2048, Discord RPC off, textureBudgetPatch=true;
+  остальные ключи лаунчера сохраняются, файл пишется без BOM;
 - все графические эффекты в settings.xml в минимум, кроме ScreenWidth/Height,
-  RefreshRate, Windowed, VSync - их не трогает.
+  RefreshRate, Windowed, VSync, DX_Version - их не трогает.
 Это не visualsettings/timecycle. Настоящий визуальный reduce - OpenIV и риск античита.
 
 ЧЕГО НЕ ДЕЛАЕТ

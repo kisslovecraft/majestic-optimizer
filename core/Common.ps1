@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Continue'
 
 $script:ToolName    = 'Majestic Optimizer'
-$script:ToolVersion = '1.2.1'
+$script:ToolVersion = '1.2.2'
 $script:CoreDir     = $PSScriptRoot
 $script:RootDir     = Split-Path -Parent $PSScriptRoot
 $script:DataRoot    = $null
@@ -374,6 +374,19 @@ function Save-State {
     } catch {
         Write-Err ('Не удалось сохранить состояние: ' + $_.Exception.Message)
     }
+}
+
+function Write-Utf8NoBom {
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Text
+    )
+
+    # Windows PowerShell 5.1 writes a BOM with -Encoding UTF8.
+    # Majestic Launcher parses majestic.json via JSON.parse, which rejects
+    # a BOM and then silently falls back to default settings.
+    $encoding = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($Path, $Text, $encoding)
 }
 
 # ---------------------------------------------------------------------------

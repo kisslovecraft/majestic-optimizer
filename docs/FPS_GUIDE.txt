@@ -139,9 +139,11 @@ NVIDIA:
 - Population Density/Variety 0.
 
 MAJESTIC REDUCE (4 -> 6):
-- Безопасный reduce без изменения разрешения/герцовки/оконного режима/VSync.
-- AF=0, replay-буфер меньше, majestic.json: heapSize=2048, Discord RPC off.
-- Все графические эффекты в settings.xml в минимум, кроме video-разрешения/режима.
+- Безопасный reduce без изменения разрешения/герцовки/оконного режима/VSync/DX.
+- AF=0, replay-буфер меньше, majestic.json: heapSize=2048, Discord RPC off;
+  остальные ключи лаунчера сохраняются, файл пишется без BOM.
+- Все графические эффекты в settings.xml в минимум, кроме video-разрешения/режима
+  и DX_Version.
 - Это не visualsettings/timecycle. Настоящий визуальный reduce - OpenIV,
   visualsettings.dat/timecycle/gameconfig, риск античита и конфликтов с сервером.
 
@@ -206,7 +208,7 @@ MAJESTIC REDUCE (4 -> 6):
 300 FPS - это другая платформа, другой бюджет и другая игра (не Majestic).
 Целься в 120-141 FPS на своём 143 Гц мониторе.
 
-12. НОВЫЕ ИНСТРУМЕНТЫ 1.2 / 1.2.1
+12. НОВЫЕ ИНСТРУМЕНТЫ 1.2 / 1.2.2
 ----------------------------------
 - Guardian 2.0: мягкий/агрессивный режим, пауза, история сессий (FPS/время/сервер), лог.
 - Smart Auto-Tune: 30 сек, вердикт CPU/GPU/VRAM/температура/лимит 80 FPS.
