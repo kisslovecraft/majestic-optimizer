@@ -1,5 +1,14 @@
 ﻿# Changelog
 
+## 1.2.8 - 2026-12-14
+
+- Guardian watcher process lookup is now exact (`-File ...\core\Guardian.ps1`) everywhere: Guardian menu, Uninstall and auto-update. Unrelated PowerShell processes whose command text merely mentions `Guardian.ps1` are not stopped.
+- Boost priority watcher PID is validated against `Boost.ps1 -Watch` before stopping (in Update, Restore, Boost menu and Uninstall); stale or recycled PIDs never kill an unrelated process.
+- `Uninstall.bat` now also stops the Boost priority watcher.
+- Stopping Guardian/Boost processes waits until they actually exit (up to 5 seconds).
+- Shared helpers added to `Common.ps1`: `Get-ProcessCommandLine`, `Get-GuardianWatcherProcesses`, `Stop-GuardianWatcherProcesses`, `Test-BoostWatcherProcess`, `Stop-AppBoostWatcherProcess`, `Wait-ProcessExit`.
+- Manual update screen formats the release publish date in local time.
+
 ## 1.2.7 - 2026-12-14
 
 - GitHub auto-update: the latest release is checked on every `Start.bat` launch, and manually via `8 → 15`.

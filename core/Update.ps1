@@ -178,20 +178,9 @@ function Invoke-PreUpdateRollback {
 
     # 1. Priority watcher (Boost).
     try {
-        $dataRoot = if ($script:DataRoot) { $script:DataRoot } else { Join-Path $root 'data' }
-        $boostPidPath = Join-Path $dataRoot 'boost.pid'
-        if (Test-Path -LiteralPath $boostPidPath) {
-            $rawPid = Get-Content -LiteralPath $boostPidPath -Raw -ErrorAction SilentlyContinue
-            $boostProcId = 0
-            if ([int]::TryParse(([string]$rawPid).Trim(), [ref]$boostProcId)) {
-                $bp = Get-Process -Id $boostProcId -ErrorAction SilentlyContinue
-                if ($bp) {
-                    Stop-Process -Id $boostProcId -Force -ErrorAction SilentlyContinue
-                    Write-Info 'Вотчер приоритета GTA5 остановлен.'
-                    [void]$rolledBack.Add('boost')
-                }
-            }
-            Remove-Item -LiteralPath $boostPidPath -Force -ErrorAction SilentlyContinue
+        if (Stop-AppBoostWatcherProcess) {
+            Write-Info 'Вотчер приоритета GTA5 остановлен.'
+            [void]$rolledBack.Add('boost')
         }
     } catch { }
 
@@ -202,17 +191,7 @@ function Invoke-PreUpdateRollback {
     if ($guardianTaskExisted) {
         try { Stop-ScheduledTask -TaskName $script:UpdateGuardianTaskName -ErrorAction SilentlyContinue } catch { }
     }
-    try {
-        $guardianProcs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-            Where-Object {
-                $_.Name -match '^(powershell|pwsh)' -and
-                $_.CommandLine -match '(?i)-File\s+["'']?[^"''\r\n]*core[\\/]Guardian\.ps1(?:["'']|\s|$)' -and
-                $_.ProcessId -ne $PID
-            })
-        foreach ($gp in $guardianProcs) {
-            Stop-Process -Id $gp.ProcessId -Force -ErrorAction SilentlyContinue
-        }
-    } catch { }
+    try { [void](Stop-GuardianWatcherProcesses) } catch { }
 
     if ($guardianActive) {
         $guardianScript = Join-Path $root 'core\Guardian.ps1'
@@ -649,8 +628,13 @@ function Invoke-UpdateCheck {
 
     $latest = [string]$rel.tag_name
     $cmp = Compare-AppVersion -Left $latest -Right $script:ToolVersion
+    $publishedText = ''
+    if ($rel.published_at) {
+        try { $publishedText = ' (' + ([datetime]$rel.published_at).ToLocalTime().ToString('dd.MM.yyyy HH:mm') + ')' }
+        catch { $publishedText = ' (' + [string]$rel.published_at + ')' }
+    }
     Write-Info ('Установлено: v' + $script:ToolVersion)
-    Write-Info ('На GitHub: ' + $latest + ' (' + ([string]$rel.published_at) + ')')
+    Write-Info ('На GitHub: ' + $latest + $publishedText)
 
     if ($null -eq $cmp) {
         Write-Warn ('Не удалось разобрать версию релиза: ' + $latest)

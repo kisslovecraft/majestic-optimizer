@@ -30,7 +30,7 @@ function Get-BoostStatus {
     }
 
     $proc = Get-Process -Id $procId -ErrorAction SilentlyContinue
-    if ($proc) {
+    if ($proc -and (Test-BoostWatcherProcess -ProcessId $procId)) {
         return [pscustomobject]@{ Running = $true; Pid = $procId }
     }
 

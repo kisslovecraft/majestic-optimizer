@@ -1,8 +1,10 @@
-﻿# Majestic Optimizer 1.2.7 (English quick guide)
+﻿# Majestic Optimizer 1.2.8 (English quick guide)
 
 Portable Windows 10/11 optimizer for **GTA 5 Legacy / Majestic RP**. The UI is Russian; this file explains the main modes.
 
 > This is not a “300 FPS” miracle. Majestic is CPU-bound: server scripts, custom assets and 100+ players. Expect +5–25%, fewer stutters and better 1% lows.
+
+**1.2.8:** safer background process handling. Guardian watcher detection now matches only a real `-File ...\core\Guardian.ps1` launch in Guardian menu, Uninstall and the updater, so unrelated PowerShell processes that merely mention `Guardian.ps1` are never touched. The Boost priority watcher is stopped only when the PID in `boost.pid` really belongs to `Boost.ps1 -Watch`; stale/recycled PIDs no longer risk killing an unrelated process. `Uninstall.bat` now also stops the Boost watcher, and stopping waits for processes to actually exit. The manual update screen shows the release date in local time.
 
 **1.2.7:** GitHub auto-update. Every launch checks the latest release and offers an update if it is newer (manual: `8 → 15`). **Before replacing files, every change applied by the old version is rolled back** (main session, Guardian, Windows Debloat, NVIDIA profile, GTA settings, Boost watcher). The app files are then replaced as a whole from the release ZIP with SHA256 verification, so the update works even from a very old version that skipped many releases and commits. `data\` and `tools\` are preserved, the Guardian task is restarted, and the app offers to restart.
 

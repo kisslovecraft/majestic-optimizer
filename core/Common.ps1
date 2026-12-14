@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Continue'
 
 $script:ToolName    = 'Majestic Optimizer'
-$script:ToolVersion = '1.2.7'
+$script:ToolVersion = '1.2.8'
 $script:CoreDir     = $PSScriptRoot
 $script:RootDir     = Split-Path -Parent $PSScriptRoot
 $script:DataRoot    = $null
@@ -75,6 +75,88 @@ function Get-GuardianDataDir {
         return (Join-Path $current 'guardian')
     }
     return (Join-Path $script:RootDir 'data\guardian')
+}
+
+function Get-ProcessCommandLine {
+    param([Parameter(Mandatory = $true)][int]$ProcessId)
+    try {
+        $proc = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $ProcessId) -ErrorAction SilentlyContinue
+        if ($proc -and $proc.CommandLine) { return [string]$proc.CommandLine }
+    } catch { }
+    return ''
+}
+
+function Get-GuardianWatcherProcesses {
+    # Matches only real watcher launches (-File "...\core\Guardian.ps1"), not any PowerShell
+    # whose command text merely mentions Guardian.ps1.
+    $result = @()
+    try {
+        $result = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+            $_.Name -match '^(powershell|pwsh)(\.exe)?$' -and
+            $_.CommandLine -and
+            $_.CommandLine -match '(?i)-File\s+["'']?[^"''\r\n]*core[\\/]Guardian\.ps1(?:["'']|\s|$)' -and
+            $_.ProcessId -ne $PID
+        })
+    } catch { }
+    return $result
+}
+
+function Wait-ProcessExit {
+    param([Parameter(Mandatory = $true)][int]$ProcessId, [int]$TimeoutMs = 5000)
+    $deadline = (Get-Date).AddMilliseconds($TimeoutMs)
+    while ((Get-Process -Id $ProcessId -ErrorAction SilentlyContinue) -and ((Get-Date) -lt $deadline)) {
+        Start-Sleep -Milliseconds 100
+    }
+}
+
+function Stop-GuardianWatcherProcesses {
+    $stopped = 0
+    foreach ($p in @(Get-GuardianWatcherProcesses)) {
+        $procId = [int]$p.ProcessId
+        try {
+            Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
+            Wait-ProcessExit -ProcessId $procId -TimeoutMs 5000
+            $stopped++
+        } catch { }
+    }
+    return $stopped
+}
+
+function Test-BoostWatcherProcess {
+    param([Parameter(Mandatory = $true)][int]$ProcessId)
+    $cmd = Get-ProcessCommandLine -ProcessId $ProcessId
+    if (-not $cmd) { return $false }
+    return (($cmd -match '(?i)Boost\.ps1') -and ($cmd -match '(?i)-Watch'))
+}
+
+function Stop-AppBoostWatcherProcess {
+    # Stops the Boost priority watcher only if the PID from boost.pid is really Boost.ps1 -Watch.
+    # A stale or recycled PID never kills an unrelated process.
+    param([string]$DataRoot = $null)
+    $dir = $DataRoot
+    if (-not $dir) {
+        if ($script:DataRoot) { $dir = $script:DataRoot } else { $dir = Join-Path $script:RootDir 'data' }
+    }
+    $pidPath = Join-Path $dir 'boost.pid'
+    if (-not (Test-Path -LiteralPath $pidPath)) { return $false }
+
+    $stopped = $false
+    try {
+        $raw = Get-Content -LiteralPath $pidPath -Raw -ErrorAction SilentlyContinue
+        $procId = 0
+        if ([int]::TryParse(([string]$raw).Trim(), [ref]$procId)) {
+            if (Test-BoostWatcherProcess -ProcessId $procId) {
+                $proc = Get-Process -Id $procId -ErrorAction SilentlyContinue
+                if ($proc) {
+                    Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
+                    Wait-ProcessExit -ProcessId $procId -TimeoutMs 5000
+                    $stopped = $true
+                }
+            }
+        }
+    } catch { }
+    Remove-Item -LiteralPath $pidPath -Force -ErrorAction SilentlyContinue
+    return $stopped
 }
 
 function Write-Log {

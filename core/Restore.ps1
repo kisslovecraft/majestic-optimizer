@@ -230,13 +230,10 @@ function Restore-MajesticJson {
 }
 
 function Stop-BoostFromRestore {
-    $pidPath = Join-Path $script:DataRoot 'boost.pid'
-    if (-not (Test-Path -LiteralPath $pidPath)) { return }
     try {
-        $procId = [int](Get-Content -LiteralPath $pidPath -Raw).Trim()
-        Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
-        Remove-Item -LiteralPath $pidPath -Force -ErrorAction SilentlyContinue
-        Write-Info 'Вотчер приоритета остановлен.'
+        if (Stop-AppBoostWatcherProcess) {
+            Write-Info 'Вотчер приоритета остановлен.'
+        }
     } catch { }
 }
 

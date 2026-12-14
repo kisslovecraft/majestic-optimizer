@@ -76,13 +76,7 @@ function Install-Guardian {
 }
 
 function Stop-GuardianProcesses {
-    try {
-        $procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -match '^powershell' -and $_.CommandLine -match 'Guardian\.ps1' })
-        foreach ($p in $procs) {
-            Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
-        }
-    } catch { }
+    try { [void](Stop-GuardianWatcherProcesses) } catch { }
 }
 
 function Uninstall-Guardian {
@@ -123,8 +117,7 @@ function Show-GuardianStatus {
         Write-Host 'Задача: не установлена' -ForegroundColor Yellow
     }
 
-    $procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^powershell' -and $_.CommandLine -match 'Guardian\.ps1' })
+    $procs = @(Get-GuardianWatcherProcesses)
     Write-Host ('Процессов Guardian: ' + $procs.Count) -ForegroundColor Gray
 
     $state = Get-GuardianState

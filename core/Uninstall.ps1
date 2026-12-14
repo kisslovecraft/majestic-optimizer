@@ -57,12 +57,10 @@ try {
     }
 } catch { }
 
+try { [void](Stop-GuardianWatcherProcesses) } catch { }
+
 try {
-    $guardianProcs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^powershell' -and $_.CommandLine -match 'Guardian\.ps1' })
-    foreach ($p in $guardianProcs) {
-        Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
-    }
+    if (Stop-AppBoostWatcherProcess) { Write-Ok 'Вотчер приоритета GTA5 остановлен.' }
 } catch { }
 
 $guardianScript = Join-Path $PSScriptRoot 'Guardian.ps1'
