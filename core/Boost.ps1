@@ -1,5 +1,6 @@
 ﻿#requires -version 5.1
-# Majestic Optimizer - game session boost: background apps + GTA5 priority watcher.
+# Majestic Optimizer - game session boost: background apps.
+# The legacy GTA5 priority watcher is disabled (High priority breaks input).
 
 param(
     [switch]$Watch,
@@ -38,99 +39,30 @@ function Get-BoostStatus {
     return [pscustomobject]@{ Running = $false; Pid = $null }
 }
 
-function Start-BoostWatcher {
-    $status = Get-BoostStatus
-    if ($status.Running) {
-        Write-Warn ('Вотчер уже запущен, PID ' + $status.Pid + '.')
-        return
-    }
-
-    $scriptPath = Join-Path $PSScriptRoot 'Boost.ps1'
-    $argList = @(
-        '-NoProfile',
-        '-ExecutionPolicy', 'Bypass',
-        '-File', ('"' + $scriptPath + '"'),
-        '-Watch',
-        '-TimeoutMinutes', [string]$TimeoutMinutes
-    )
-
-    $proc = Start-Process -FilePath 'powershell.exe' -ArgumentList $argList -WindowStyle Hidden -PassThru
-    if ($proc) {
-        Set-Content -LiteralPath (Get-BoostPidPath) -Value $proc.Id -Encoding ASCII
-        Write-Ok ('Вотчер запущен (PID ' + $proc.Id + '). Он поднимет приоритет GTA5.exe до High.')
-        Write-Info 'Запусти Majestic Launcher вручную - игра подхватится автоматически.'
-    } else {
-        Write-Err 'Не удалось запустить вотчер.'
-    }
-}
-
 function Stop-BoostWatcher {
     $status = Get-BoostStatus
     if (-not $status.Running) {
-        Write-Info 'Вотчер не запущен.'
+        Write-Info 'Старый вотчер приоритета не запущен.'
         Remove-Item -LiteralPath (Get-BoostPidPath) -Force -ErrorAction SilentlyContinue
         return
     }
 
     try {
         Stop-Process -Id $status.Pid -Force -ErrorAction Stop
+        Wait-ProcessExit -ProcessId $status.Pid -TimeoutMs 5000
         Remove-Item -LiteralPath (Get-BoostPidPath) -Force -ErrorAction SilentlyContinue
-        Write-Ok ('Вотчер остановлен (PID ' + $status.Pid + ').')
+        Write-Ok ('Старый вотчер приоритета остановлен (PID ' + $status.Pid + ').')
     } catch {
         Write-Warn ('Не удалось остановить вотчер: ' + $_.Exception.Message)
     }
 }
 
 function Invoke-BoostWatcher {
-    $pidPath = Get-BoostPidPath
-    try { Set-Content -LiteralPath $pidPath -Value $PID -Encoding ASCII } catch { }
-
-    $seen = $false
-    $missingSince = $null
-    $deadline = (Get-Date).AddMinutes([math]::Max(5, $TimeoutMinutes))
-    $lastPriorityLog = [datetime]::MinValue
-
-    Write-Log ('Boost watcher started, PID ' + $PID)
-
-    while ($true) {
-        $game = Get-Process -Name 'GTA5' -ErrorAction SilentlyContinue | Select-Object -First 1
-
-        if ($game) {
-            $seen = $true
-            $missingSince = $null
-            try {
-                if ($game.PriorityClass -ne [System.Diagnostics.ProcessPriorityClass]::High) {
-                    $game.PriorityClass = [System.Diagnostics.ProcessPriorityClass]::High
-                    Write-Log ('GTA5.exe PID ' + $game.Id + ' -> High priority')
-                }
-            } catch {
-                if (((Get-Date) - $lastPriorityLog).TotalMinutes -ge 5) {
-                    Write-Log ('Cannot set priority: ' + $_.Exception.Message)
-                    $lastPriorityLog = Get-Date
-                }
-            }
-        } elseif ($seen) {
-            if (-not $missingSince) { $missingSince = Get-Date }
-            if (((Get-Date) - $missingSince).TotalSeconds -ge 60) {
-                Write-Log 'GTA5.exe closed, watcher exits.'
-                break
-            }
-        }
-
-        if ((Get-Date) -gt $deadline) {
-            Write-Log 'Watcher timeout, exits.'
-            break
-        }
-
-        Start-Sleep -Seconds 3
-    }
-
-    try {
-        $current = (Get-Content -LiteralPath $pidPath -Raw -ErrorAction SilentlyContinue).Trim()
-        if ($current -eq [string]$PID) {
-            Remove-Item -LiteralPath $pidPath -Force -ErrorAction SilentlyContinue
-        }
-    } catch { }
+    # Legacy entry point (Boost.ps1 -Watch). Raising GTA5.exe to High priority caused
+    # input glitches (stuck keys / phantom steering and reverse), so the priority
+    # watcher is disabled. Processes started by an old version exit immediately.
+    try { Remove-Item -LiteralPath (Get-BoostPidPath) -Force -ErrorAction SilentlyContinue } catch { }
+    Write-Log 'Boost priority watcher is disabled: GTA5 priority is not raised (High priority breaks input).'
 }
 
 function Get-BoostCandidates {
@@ -292,9 +224,9 @@ function Show-BoostMenu {
 
         $status = Get-BoostStatus
         if ($status.Running) {
-            Write-Host ('Вотчер приоритета: РАБОТАЕТ (PID ' + $status.Pid + ')') -ForegroundColor Green
+            Write-Host ('Старый вотчер приоритета: РАБОТАЕТ (PID ' + $status.Pid + ') - останови его!') -ForegroundColor Red
         } else {
-            Write-Host 'Вотчер приоритета: остановлен' -ForegroundColor Gray
+            Write-Host 'Приоритет GTA5.exe не поднимается: High priority вызывает лаги ввода и самопроизвольное управление.' -ForegroundColor Yellow
         }
 
         $game = Get-Process -Name 'GTA5' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -311,18 +243,16 @@ function Show-BoostMenu {
 
         Write-Host ''
         Write-Host '  1. Закрыть фоновые программы (браузер, торрент, Qwen, Docker...)'
-        Write-Host '  2. Запустить вотчер приоритета GTA5.exe'
-        Write-Host '  3. Остановить вотчер'
-        Write-Host '  4. Показать топ процессов'
+        Write-Host '  2. Остановить старый вотчер приоритета (если запущен)'
+        Write-Host '  3. Показать топ процессов'
         Write-Host '  0. Назад'
         Write-Host ''
         $choice = Read-Host 'Выбор'
 
         switch ($choice) {
             '1' { Close-BoostProcesses; Pause-Menu }
-            '2' { Start-BoostWatcher; Pause-Menu }
-            '3' { Stop-BoostWatcher; Pause-Menu }
-            '4' {
+            '2' { Stop-BoostWatcher; Pause-Menu }
+            '3' {
                 $procs = Get-TopProcesses -Count 15 -SortBy RAM
                 $procs | Select-Object ProcessName, Id, @{n='RAM_MB';e={[math]::Round($_.WorkingSet64/1MB)}}, CPU | Format-Table -AutoSize | Out-Host
                 Pause-Menu

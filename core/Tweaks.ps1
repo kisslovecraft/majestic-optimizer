@@ -137,6 +137,7 @@ function Invoke-PriorityTweaks {
 
     Set-RegValue -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl' -Name 'Win32PrioritySeparation' -Value 38 -Kind DWord -Quiet | Out-Null
     Write-Ok 'Win32PrioritySeparation = 38 (короткий квант, буст активного окна 3:1).'
+    Write-Warn 'Ручной твик планировщика. Если есть лаги ввода/залипание клавиш - верни Restore.bat.'
 }
 
 function Invoke-MemoryTweaks {
@@ -730,7 +731,6 @@ function Invoke-RecommendedTweaks {
         @{ Name='Питание и CPU';                 Action={ Invoke-PowerTweaks } },
         @{ Name='Game DVR / Game Mode';          Action={ Invoke-GameDvrTweaks } },
         @{ Name='MMCSS и приоритеты';            Action={ Invoke-MmcssTweaks } },
-        @{ Name='Приоритет активного окна';      Action={ Invoke-PriorityTweaks } },
         @{ Name='Память';                        Action={ Invoke-MemoryTweaks } },
         @{ Name='Сеть';                          Action={ Invoke-NetworkTweaks } },
         @{ Name='Fullscreen Optimizations';      Action={ Invoke-AppCompatFlags -GameInfo $GameInfo } },

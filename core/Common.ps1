@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Continue'
 
 $script:ToolName    = 'Majestic Optimizer'
-$script:ToolVersion = '1.2.9'
+$script:ToolVersion = '1.3.0'
 $script:CoreDir     = $PSScriptRoot
 $script:RootDir     = Split-Path -Parent $PSScriptRoot
 $script:DataRoot    = $null
@@ -58,13 +58,48 @@ function Initialize-Environment {
         throw 'Не удалось создать папку для логов и резервных копий.'
     }
 
-    $script:LogFile     = Join-Path $script:LogDir ('optimizer-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
+    # Single persistent log for the whole tool (main, Guardian, Debloat, restore/update children).
+    # The Guardian tray button "Открыть лог" opens exactly this file: data\guardian\logs\guardian.log.
+    $unifiedDir = $null
+    try {
+        $resolvedData = [IO.Path]::GetFullPath($script:DataRoot)
+        $leaf = Split-Path -Leaf $resolvedData
+        if ($leaf -eq 'guardian') {
+            $unifiedDir = Join-Path $resolvedData 'logs'
+        } elseif ($leaf -eq 'debloat') {
+            $unifiedDir = Join-Path (Split-Path -Parent $resolvedData) 'guardian\logs'
+        } else {
+            $unifiedDir = Join-Path $resolvedData 'guardian\logs'
+        }
+    } catch { $unifiedDir = $null }
+
+    $unifiedLog = $null
+    if ($unifiedDir) {
+        try {
+            New-Item -ItemType Directory -Path $unifiedDir -Force -ErrorAction Stop | Out-Null
+            $probeLog = Join-Path $unifiedDir '.write-test'
+            Set-Content -LiteralPath $probeLog -Value 'ok' -Encoding ASCII -ErrorAction Stop
+            Remove-Item -LiteralPath $probeLog -Force -ErrorAction SilentlyContinue
+            $unifiedLog = Join-Path $unifiedDir 'guardian.log'
+        } catch { $unifiedLog = $null }
+    }
+    if (-not $unifiedLog) { $unifiedLog = Join-Path $script:LogDir 'guardian.log' }
+
+    # Keep one previous log when the unified file grows too large.
+    try {
+        if ((Test-Path -LiteralPath $unifiedLog) -and ((Get-Item -LiteralPath $unifiedLog -ErrorAction Stop).Length -gt 4MB)) {
+            $oldLog = Join-Path (Split-Path -Parent $unifiedLog) 'guardian.old.log'
+            Move-Item -LiteralPath $unifiedLog -Destination $oldLog -Force -ErrorAction SilentlyContinue
+        }
+    } catch { }
+
+    $script:LogFile     = $unifiedLog
     $script:JournalPath = Join-Path $script:BackupDir 'registry-journal.json'
     $script:StatePath   = Join-Path $script:BackupDir 'state.json'
 
     if (-not $Quiet) {
-        Write-Log "=== $script:ToolName $script:ToolVersion ==="
-        Write-Log "Папка данных: $script:DataRoot"
+        Write-Log ("=== $script:ToolName $script:ToolVersion ===")
+        Write-Log ("Папка данных: $script:DataRoot")
     }
 }
 
@@ -165,9 +200,16 @@ function Write-Log {
         [ValidateSet('INFO', 'OK', 'WARN', 'ERR', 'STEP')][string]$Level = 'INFO'
     )
 
-    $line = '[' + (Get-Date -Format 'HH:mm:ss') + '][' + $Level + '] ' + $Message
+    $line = '[' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '][' + $Level + '] ' + $Message
     if ($script:LogFile) {
-        Add-Content -LiteralPath $script:LogFile -Value $line -Encoding UTF8 -ErrorAction SilentlyContinue
+        for ($i = 0; $i -lt 3; $i++) {
+            try {
+                Add-Content -LiteralPath $script:LogFile -Value $line -Encoding UTF8 -ErrorAction Stop
+                break
+            } catch {
+                Start-Sleep -Milliseconds 40
+            }
+        }
     }
 }
 

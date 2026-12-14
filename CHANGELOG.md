@@ -1,5 +1,13 @@
 ﻿# Changelog
 
+## 1.3.0 - 2026-12-14
+
+- Fixed phantom vehicle control on keyboard + mouse: the car steering its wheels and reversing by itself was caused by raising `GTA5.exe` to High process priority. High priority starves USB/input handling on weak CPUs. Guardian no longer sets priority High; it resets `High`/`Realtime` back to `Normal` if a legacy watcher or shortcut set it.
+- The legacy Boost priority watcher is disabled (`Boost.ps1 -Watch` exits immediately), removed from the Boost menu and stopped automatically by `Start.bat` and Guardian at startup.
+- `Win32PrioritySeparation=38` is no longer applied automatically in Game Session / Safe / Maximum; it remains a manual item (`8 → 8`) with a warning.
+- Unified persistent log for the whole tool: `data\guardian\logs\guardian.log` (main, Guardian, debloat, restore and update children all append there) with full date and time; rotated to `guardian.old.log` above 4 MB. Guardian tray → “Open log” and Guardian menu → “Open log” open this file (fallback to the newest legacy `optimizer-*.log`).
+- `Write-Log` retries appends to tolerate concurrent writers; `Stop-BoostWatcher` waits for process exit.
+
 ## 1.2.9 - 2026-12-14
 
 - Fixed phantom vehicle control in GTA V (car steering its wheels and reversing by itself with no input) caused by the aggressive session disabling Xbox controller services, especially `XboxGipSvc`.

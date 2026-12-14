@@ -25,6 +25,15 @@ if (-not (Test-Admin)) {
     exit 1
 }
 
+# Old Boost priority watcher (pre-1.3.0) raised GTA5 priority to High and caused
+# stuck/phantom input. Stop it if it is still running.
+try {
+    $mainDataDir = Join-Path $script:RootDir 'data'
+    if (Stop-AppBoostWatcherProcess -DataRoot $mainDataDir) {
+        Write-Log 'Guardian: legacy Boost priority watcher stopped'
+    }
+} catch { }
+
 function Invoke-GuardianApply {
     param($GameInfo)
 
@@ -158,13 +167,17 @@ function Open-GuardianMenuWindow {
 function Open-GuardianLogWindow {
     try {
         $dir = Join-Path $guardianData 'logs'
-        $log = Get-ChildItem -LiteralPath $dir -Filter 'optimizer-*.log' -File -ErrorAction SilentlyContinue |
-            Sort-Object LastWriteTime -Descending | Select-Object -First 1
-        if (-not $log) {
+        $logPath = Join-Path $dir 'guardian.log'
+        if (-not (Test-Path -LiteralPath $logPath)) {
+            $old = Get-ChildItem -LiteralPath $dir -Filter 'optimizer-*.log' -File -ErrorAction SilentlyContinue |
+                Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if ($old) { $logPath = $old.FullName }
+        }
+        if (-not (Test-Path -LiteralPath $logPath)) {
             [System.Windows.Forms.MessageBox]::Show('Логов Guardian пока нет.', 'Majestic Guardian', [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information) | Out-Null
             return
         }
-        Start-Process -FilePath 'notepad.exe' -ArgumentList ('"' + $log.FullName + '"') -ErrorAction Stop | Out-Null
+        Start-Process -FilePath 'notepad.exe' -ArgumentList ('"' + $logPath + '"') -ErrorAction Stop | Out-Null
     } catch {
         Write-Log ('Guardian tray: log error: ' + $_.Exception.Message)
     }
@@ -355,10 +368,14 @@ while ($true) {
         if ($game) {
             $gameSeen = $true
             $missingSince = $null
+            # Do NOT raise GTA5 priority: High priority starves USB/input handling on
+            # weak CPUs and causes stuck keys / phantom steering and reverse.
+            # If an old watcher or shortcut already set High, put it back to Normal.
             try {
-                if ($game.PriorityClass -ne [System.Diagnostics.ProcessPriorityClass]::High) {
-                    $game.PriorityClass = [System.Diagnostics.ProcessPriorityClass]::High
-                    Write-Log ('Guardian: GTA5 PID ' + $game.Id + ' priority High')
+                if ($game.PriorityClass -eq [System.Diagnostics.ProcessPriorityClass]::High -or
+                    $game.PriorityClass -eq [System.Diagnostics.ProcessPriorityClass]::RealTime) {
+                    $game.PriorityClass = [System.Diagnostics.ProcessPriorityClass]::Normal
+                    Write-Log ('Guardian: GTA5 PID ' + $game.Id + ' priority ' + $game.PriorityClass + ' (High priority breaks input)')
                 }
             } catch { }
         } elseif ($gameSeen) {

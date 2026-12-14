@@ -149,11 +149,15 @@ function Set-GuardianPause {
 
 function Open-GuardianLog {
     $dir = Join-Path (Get-GuardianDataDir) 'logs'
-    if (-not (Test-Path -LiteralPath $dir)) { Write-Info 'Логов Guardian пока нет.'; Pause-Menu; return }
-    $log = Get-ChildItem -LiteralPath $dir -Filter 'optimizer-*.log' -File -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if (-not $log) { Write-Info 'Логов Guardian пока нет.'; Pause-Menu; return }
-    Start-Process -FilePath 'notepad.exe' -ArgumentList ('"' + $log.FullName + '"')
+    $logPath = Join-Path $dir 'guardian.log'
+    if (-not (Test-Path -LiteralPath $logPath)) {
+        if (-not (Test-Path -LiteralPath $dir)) { Write-Info 'Логов Guardian пока нет.'; Pause-Menu; return }
+        $old = Get-ChildItem -LiteralPath $dir -Filter 'optimizer-*.log' -File -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($old) { $logPath = $old.FullName }
+    }
+    if (-not (Test-Path -LiteralPath $logPath)) { Write-Info 'Логов Guardian пока нет.'; Pause-Menu; return }
+    Start-Process -FilePath 'notepad.exe' -ArgumentList ('"' + $logPath + '"')
 }
 
 while ($true) {

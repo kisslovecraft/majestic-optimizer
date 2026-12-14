@@ -1,8 +1,10 @@
-﻿# Majestic Optimizer 1.2.9 (English quick guide)
+﻿# Majestic Optimizer 1.3.0 (English quick guide)
 
 Portable Windows 10/11 optimizer for **GTA 5 Legacy / Majestic RP**. The UI is Russian; this file explains the main modes.
 
 > This is not a “300 FPS” miracle. Majestic is CPU-bound: server scripts, custom assets and 100+ players. Expect +5–25%, fewer stutters and better 1% lows.
+
+**1.3.0:** fixed phantom vehicle control (car steering its wheels and reversing by itself) on keyboard + mouse. The real cause was raising `GTA5.exe` process priority to **High** (Guardian did it on every launch, the Boost watcher on demand): on a weak CPU High priority starves input/USB handling, so keys stick or fire by themselves. Priority is no longer raised anywhere; Guardian resets `High → Normal` if an old watcher/shortcut set it, the legacy Boost watcher is stopped and disabled, and `Win32PrioritySeparation=38` is no longer applied automatically (manual item `8 → 8` only). Unified log: every event (main, Guardian, debloat, restore, update) goes to one persistent file `data\guardian\logs\guardian.log` with date and time; Guardian tray → “Open log” opens it. It rotates to `guardian.old.log` above 4 MB.
 
 **1.2.9:** fixed phantom vehicle control (steering wheels turning and car reversing by itself) with a gamepad. Xbox services (`XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`) are no longer disabled automatically in Game Session or Maximum: stopping `XboxGipSvc` breaks Xbox controller input, so GTA V receives a constant phantom stick/trigger. They remain only in the manual services menu (`8 → 1`) with a warning. Keyboard/mouse settings were never touched.
 
@@ -41,11 +43,12 @@ Run `Start.bat` → `14` (or `Guardian.bat`) → `1. Enable`:
 
 - installs a hidden scheduled task at logon with highest privileges;
 - watches Majestic Launcher / GTA5;
-- applies a no-reboot session on launch, sets GTA5 priority High;
+- applies a no-reboot session on launch; does **not** raise GTA5 priority (High priority breaks input);
 - waits 60 seconds after GTA5 exits and restores everything;
 - if the game restarts, restore is cancelled;
 - shows a tray icon: green — watching, yellow — session active, gray — paused;
-- own `data\guardian` journal; `GuardianRestore.bat` is the emergency rollback.
+- own `data\guardian` journal; `GuardianRestore.bat` is the emergency rollback;
+- one persistent log for everything: `data\guardian\logs\guardian.log` (tray → “Open log”).
 
 Menu options: status, history (FPS/time/server plus per-server summary), soft/aggressive mode, pause, open log, uninstall.
 

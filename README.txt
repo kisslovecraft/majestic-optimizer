@@ -1,4 +1,4 @@
-﻿MAJESTIC OPTIMIZER 1.2.9
+﻿MAJESTIC OPTIMIZER 1.3.0
 ========================
 
 Оптимизация GTA 5 / Majestic RP для Windows 10/11.
@@ -29,7 +29,7 @@ RemoteRegistry/WMP и задачи телеметрии.
 --------------------------
 Start.bat -> 14 (или Guardian.bat) ставит скрытую задачу Windows:
 - при запуске Majestic/GTA5 применяет игровую сессию без reboot;
-- ставит GTA5 High;
+- НЕ поднимает приоритет GTA5 (High priority ломает ввод и управление);
 - после выхода из GTA5 ждёт 60 сек и возвращает всё;
 - если игра перезапустилась - откат отменяется;
 - иконка в трее: зелёная - следит, жёлтая - сессия, серая - пауза;
@@ -42,7 +42,7 @@ Windows может спрятать иконку в переполнение - �
 GuardianRestore.bat - аварийный откат.
 Guardian использует data\guardian, не конфликтует с main и debloat.
 
-НОВОЕ В 1.2 / 1.2.9
+НОВОЕ В 1.3 / 1.3.0
 -------------------
 - Guardian 2.0: мягкий/агрессивный режим, пауза, история сессий (FPS/время/сервер/сводка), лог.
 - Smart Auto-Tune: 30 сек, вердикт CPU/GPU/VRAM/температура/лимит 80 FPS.
@@ -50,6 +50,15 @@ Guardian использует data\guardian, не конфликтует с main
 - Менеджер кэша 2.0: размер/дата/выборочное удаление.
 - Точечный откат и отчёт изменений (8 -> 14).
 - Uninstall.bat, автообновление с GitHub, README_EN.md.
+- 1.3.0: исправлено самопроизвольное управление машиной на клавиатуре/мыши.
+  Причина - GTA5.exe поднимался до High priority (Guardian и вотчер Boost):
+  High priority на слабом CPU ломает обработку ввода/USB, клавиши залипают
+  или срабатывают сами. Теперь приоритет GTA5 не поднимается (Guardian
+  возвращает High -> Normal), старый вотчер останавливается, а
+  Win32PrioritySeparation=38 применяется только вручную (8 -> 8).
+  ВЕСЬ ЛОГ теперь в одном файле data\guardian\logs\guardian.log
+  с датой/временем; трей Guardian -> "Открыть лог" открывает его.
+  При размере >4 МБ старый лог сохраняется как guardian.old.log.
 - 1.2.9: Xbox-службы (XblAuthManager, XblGameSave, XboxNetApiSvc,
   XboxGipSvc) больше НЕ отключаются автоматически в сессии/максимуме:
   остановка XboxGipSvc ломает ввод геймпада, и машина в GTA сама
@@ -106,7 +115,7 @@ Majestic - тяжёлый RP-сервер, он упирается в один �
   Xbox/контроллерные службы автоматически НЕ отключаются (ломают геймпад).
 - Power Throttling off, визуальные эффекты Windows off.
 - NVIDIA-профиль через NPI (авто-загрузка): Power max, Low Latency Ultra, VSync off.
-- Игровой буст: закрыть фон + приоритет GTA5 High.
+- Игровой буст: закрыть фон. Приоритет GTA5 не меняется (High ломает ввод).
 - HAGS и VBS/Hyper-V НЕ трогает, reboot не нужен.
 
 ПОСТОЯННЫЙ МАКСИМУМ (13)
@@ -175,6 +184,10 @@ VBS/Hyper-V, NVIDIA-профиль (если NPI) и settings.xml.
 - NPI не скачался -> проверь интернет/GitHub; скачай вручную и распакуй в
   tools\nvidiaProfileInspector, затем "8" -> "13" -> "2".
 - Не найдена игра -> "4. GTA V / Majestic" -> "5. Указать путь вручную".
+- Машина сама рулит/едет назад на клавиатуре -> обновиться до 1.3.0+, закрыть
+  старый вотчер (пункт 5 -> 2), при необходимости Restore.bat.
+- Нужен лог -> один файл data\guardian\logs\guardian.log (трей Guardian ->
+  "Открыть лог"). Старые optimizer-*.log тоже остаются.
 - Обновление не установилось -> закрой GTA/лаунчер; если откат старой версии
   неполный, запусти Restore.bat / GuardianRestore.bat / WindowsDebloatRestore.bat
   и повтори "8" -> "15".
@@ -184,5 +197,5 @@ VBS/Hyper-V, NVIDIA-профиль (если NPI) и settings.xml.
 Start.bat, Restore.bat, WindowsDebloat.bat, WindowsDebloatRestore.bat,
 Guardian.bat, GuardianRestore.bat, Uninstall.bat, README.md, README_EN.md,
 README.txt, CHANGELOG.md, core\*.ps1, nvidia\*.nip, nvidia\README.txt,
-docs\FPS_GUIDE.txt, data\ (создаётся: backups/logs),
+docs\FPS_GUIDE.txt, data\ (создаётся: backups/logs, guardian\logs\guardian.log),
 tools\ (создаётся: NPI скачивается при первом применении).

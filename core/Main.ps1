@@ -40,6 +40,13 @@ $script:Hardware = Get-HardwareInfo
 $script:GameInfo = Get-GameInfo
 $script:Fps      = Get-LastFpsReport -LogPath $script:GameInfo.FpsLog
 
+# The old Boost priority watcher (pre-1.3.0) raised GTA5 priority to High and broke input.
+try {
+    if (Stop-AppBoostWatcherProcess) {
+        Write-Log 'Main: legacy Boost priority watcher stopped'
+    }
+} catch { }
+
 function Update-CachedInfo {
     $script:Hardware = Get-HardwareInfo
     $script:GameInfo = Get-GameInfo
@@ -108,7 +115,7 @@ function Show-MainMenu {
     Write-Host '  2. Система и Windows'
     Write-Host '  3. Сеть и пинг'
     Write-Host '  4. GTA V / Majestic'
-    Write-Host '  5. Игровой буст (фон + приоритет)'
+    Write-Host '  5. Игровой буст (закрыть фоновые программы)'
     Write-Host '  6. Очистка кэша и мусора'
     Write-Host '  7. Диагностика и замер FPS'
     Write-Host '  8. Дополнительно / агрессивные твики' -ForegroundColor Yellow
